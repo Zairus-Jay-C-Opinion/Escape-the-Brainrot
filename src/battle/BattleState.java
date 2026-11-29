@@ -10,7 +10,11 @@ import engine.GameState;
 import engine.MouseInput;
 import engine.ScreenEffect;
 import engine.StateManager;
+import exception.ToolLockedException;
+import systems.AiAssistant;
+import systems.Backpack;
 import systems.BrainrotGauge;
+import systems.RebirthManager;
 import ui.BattleBackdrop;
 import ui.BossHeader;
 import ui.BossView;
@@ -96,6 +100,10 @@ public class BattleState extends GameState {
     private int pauseSelection = 0;
     private String pauseStatusMessage = "";
 
+    private final Backpack backpack = new Backpack();
+    private final AiAssistant aiAssistant = new AiAssistant();
+    private int rebirthCount = 0;
+
     private Stage stage = Stage.INTRO;
     private Challenge current;
     private int[] choiceOrder;
@@ -116,6 +124,9 @@ public class BattleState extends GameState {
         this.returnTo = returnTo;
         this.boss = boss;
         this.gauge = gauge;
+        if (manager != null && manager.getRebirthManager() != null) {
+            this.rebirthCount = manager.getRebirthManager().getRebirthCount();
+        }
         if (!boss.isDefeated()) {
             boss.reset();
         }
@@ -164,10 +175,31 @@ public class BattleState extends GameState {
         return current;
     }
 
+    public Backpack getBackpack() {
+        return backpack;
+    }
+
+    public AiAssistant getAiAssistant() {
+        return aiAssistant;
+    }
+
+    public int getRebirthCount() {
+        return rebirthCount;
+    }
+
+    public void setRebirthCount(int rebirthCount) {
+        this.rebirthCount = Math.max(0, rebirthCount);
+    }
+
     private void leave() {
         KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(keyDispatcher);
         if (stage == Stage.FRIED) {
-            gauge.resetStrain();
+            RebirthManager rebirthManager = manager != null ? manager.getRebirthManager() : null;
+            if (rebirthManager != null && rebirthManager.triggerRebirth(gauge)) {
+                this.rebirthCount = rebirthManager.getRebirthCount();
+            } else {
+                gauge.resetStrain();
+            }
         }
         if (returnTo != null) {
             manager.setState(returnTo);
@@ -459,6 +491,19 @@ public class BattleState extends GameState {
             return;
         }
 
+        for (int[] k : keys) {
+            if (k[0] == KeyEvent.VK_F1) {
+                useAiAssistant();
+                return;
+            } else if (k[0] == KeyEvent.VK_F2) {
+                useConsumable("Clue Scroll");
+                return;
+            } else if (k[0] == KeyEvent.VK_F3) {
+                useConsumable("Answer Key");
+                return;
+            }
+        }
+
         int mouseX = mouse.getX();
         int mouseY = mouse.getY();
         boolean mouseMoved = mouseX != lastMouseX || mouseY != lastMouseY;
@@ -478,6 +523,42 @@ public class BattleState extends GameState {
 
         if (stage == Stage.QUESTION && timer.tick()) {
             onStrainTick();
+        }
+    }
+
+    public void useAiAssistant() {
+        if (stage != Stage.QUESTION || paused) {
+            return;
+        }
+        String bossName = boss != null ? boss.getName() : "";
+        try {
+            String hint = aiAssistant.assist(getCurrentChallenge(), rebirthCount, bossName);
+            int cost = aiAssistant.getStrainCost();
+            if (gauge != null && cost > 0) {
+                gauge.addStrain(cost);
+                hud.flashWarning();
+                floating.add("+" + cost + " STRAIN", hud.getStrainLabelX(), hud.getStrainLabelY(), new Color(255, 90, 100));
+            }
+            dialogue.show("AI ASSISTANT", hint + " (+" + cost + " Strain)");
+            checkFried();
+        } catch (ToolLockedException e) {
+            dialogue.show("SYSTEM", e.getMessage());
+        }
+    }
+
+    public void useConsumable(String itemName) {
+        if (stage != Stage.QUESTION || paused) {
+            return;
+        }
+        String bossName = boss != null ? boss.getName() : "";
+        boolean locked = aiAssistant.isLocked(rebirthCount, bossName);
+        String lockReason = "Items are locked after " + Config.getAiLockAfterRebirths()
+                + " rebirths or against " + Config.getAiLockFinalBossName() + ".";
+        try {
+            String result = backpack.useItem(itemName, getCurrentChallenge(), locked, lockReason);
+            dialogue.show(itemName.toUpperCase(), result);
+        } catch (ToolLockedException e) {
+            dialogue.show("SYSTEM", e.getMessage());
         }
     }
 
@@ -603,6 +684,7 @@ public class BattleState extends GameState {
             drawFight(scene);
         }
         hud.draw(scene);
+        hud.drawToolSlots(scene, backpack, aiAssistant, rebirthCount, boss != null ? boss.getName() : "");
         floating.draw(scene);
         slam.draw(scene);
         dialogue.draw(scene);

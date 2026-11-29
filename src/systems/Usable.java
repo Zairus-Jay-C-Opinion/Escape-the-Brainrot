@@ -1,11 +1,12 @@
 package systems;
 
+import challenge.Challenge;
 import exception.ToolLockedException;
 
-// TODO (Aeron)
-/** Anything the player can use during a battle (clue scroll, answer key, AI assistant). */
+/**
+ * Contract for items or tools that can be activated during gameplay.
+ */
 public interface Usable {
 
-    /** Uses this tool. Throws ToolLockedException if it isn't available yet. */
-    void use(BrainrotGauge gauge) throws ToolLockedException;
+    String useOnChallenge(Challenge currentChallenge) throws ToolLockedException;
 }

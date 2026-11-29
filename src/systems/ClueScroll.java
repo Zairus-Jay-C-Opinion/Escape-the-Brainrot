@@ -1,17 +1,22 @@
 package systems;
 
+import challenge.Challenge;
 import exception.ToolLockedException;
 
-// TODO (Aeron)
-/** Item that gives a hint for the current question. */
-public class ClueScroll extends Item implements Usable {
+/**
+ * Consumable item that provides a clue for the current challenge.
+ */
+public class ClueScroll extends Item {
 
     public ClueScroll() {
-        super("Clue Scroll", "A hint for the current question."); // TODO (Aeron): final wording
+        super("Clue Scroll", "Reveals a helpful clue for the current challenge.");
     }
 
     @Override
-    public void use(BrainrotGauge gauge) throws ToolLockedException {
-        // TODO (Aeron)
+    public String useOnChallenge(Challenge currentChallenge) throws ToolLockedException {
+        if (currentChallenge == null) {
+            return "No active challenge to inspect.";
+        }
+        return "Clue [" + currentChallenge.getDifficulty() + "]: " + currentChallenge.getExplanation();
     }
 }
