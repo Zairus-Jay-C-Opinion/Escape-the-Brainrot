@@ -1,23 +1,29 @@
 package systems;
 
-// TODO (Aeron)
-/** Abstract base for things the player can carry in the Backpack. */
-public abstract class Item {
+import challenge.Challenge;
+import exception.ToolLockedException;
 
-    private String name;        // TODO (Aeron)
-    private String description; // TODO (Aeron)
+/**
+ * Abstract base class for consumable items in the player's backpack.
+ */
+public abstract class Item implements Usable {
+
+    private final String name;
+    private final String description;
 
     protected Item(String name, String description) {
-        // TODO (Aeron)
+        this.name = name;
+        this.description = description;
     }
 
     public String getName() {
-        // TODO (Aeron)
-        return null;
+        return name;
     }
 
     public String getDescription() {
-        // TODO (Aeron)
-        return null;
+        return description;
     }
+
+    @Override
+    public abstract String useOnChallenge(Challenge currentChallenge) throws ToolLockedException;
 }

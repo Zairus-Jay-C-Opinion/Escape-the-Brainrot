@@ -1,15 +1,46 @@
 package systems;
 
+import challenge.Challenge;
+import engine.Config;
 import exception.ToolLockedException;
 
-// TODO (Aeron)
-/** Tool that helps with a question but raises Strain every time it is used. */
-public class AiAssistant implements Usable {
+/**
+ * Provides challenge hints during battle while enforcing lock rules and Strain cost.
+ */
+public class AiAssistant {
 
-    private boolean unlocked; // TODO (Aeron)
+    private int usesCount = 0;
 
-    @Override
-    public void use(BrainrotGauge gauge) throws ToolLockedException {
-        // TODO (Aeron): throw ToolLockedException if not unlocked; otherwise add strain to the gauge
+    public int getUsesCount() {
+        return usesCount;
+    }
+
+    public int getStrainCost() {
+        return Math.max(0, Config.getAiStrainCost());
+    }
+
+    public boolean isLocked(int rebirths, String bossName) {
+        int lockThreshold = Config.getAiLockAfterRebirths();
+        if (rebirths >= lockThreshold) {
+            return true;
+        }
+        String finalBoss = Config.getAiLockFinalBossName();
+        return bossName != null && bossName.equalsIgnoreCase(finalBoss);
+    }
+
+    public String assist(Challenge currentChallenge, int rebirths, String bossName)
+            throws ToolLockedException {
+        if (isLocked(rebirths, bossName)) {
+            throw new ToolLockedException(
+                    "AI Assistant is locked after " + Config.getAiLockAfterRebirths()
+                            + " rebirths or against " + Config.getAiLockFinalBossName() + "."
+            );
+        }
+
+        usesCount++;
+        if (currentChallenge == null) {
+            return "AI Assistant: No active challenge right now.";
+        }
+        return "AI Hint: " + currentChallenge.getExplanation();
     }
 }

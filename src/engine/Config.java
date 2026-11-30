@@ -67,6 +67,30 @@ public final class Config {
         return getInt("strain.fried.threshold", 100);
     }
 
+    public static int getStartClueScrolls() {
+        return getInt("item.clue.start", 1);
+    }
+
+    public static int getStartAnswerKeys() {
+        return getInt("item.answerKey.start", 1);
+    }
+
+    public static int getMaxItemPerSlot() {
+        return getInt("item.maxPerSlot", 3);
+    }
+
+    public static int getAiStrainCost() {
+        return getInt("ai.strainCost", 10);
+    }
+
+    public static int getAiLockAfterRebirths() {
+        return getInt("ai.lockAfterRebirths", 3);
+    }
+
+    public static String getAiLockFinalBossName() {
+        return getString("ai.lockFinalBossName", "67");
+    }
+
     // A missing key is a programming/config mistake, so fail loudly instead of returning a silent 0.
     private static String requireValue(String key) {
         String value = properties.getProperty(key);

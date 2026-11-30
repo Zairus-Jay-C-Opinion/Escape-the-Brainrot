@@ -2,11 +2,14 @@ package ui;
 
 import battle.Boss;
 import engine.Config;
+import systems.AiAssistant;
+import systems.Backpack;
 import systems.BrainrotGauge;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.Arc2D;
 import java.util.List;
@@ -199,6 +202,55 @@ public class Hud {
         for (int i = 0; i < SLOT_COUNT; i++) {
             UiTheme.panel(g, x, 8, SLOT_SIZE, SLOT_SIZE, new Color(14, 18, 30, 210), new Color(110, 130, 160));
             x += SLOT_SIZE + SLOT_GAP;
+        }
+    }
+
+    /** Renders the three interactive top-right tool slots (AI Assistant, Clue Scroll, Answer Key) during battle. */
+    public void drawToolSlots(Graphics2D g, Backpack backpack, AiAssistant aiAssistant,
+                              int rebirths, String bossName) {
+        int slotW = 46;
+        int slotH = 50;
+        int gap = 4;
+        int totalWidth = SLOT_COUNT * slotW + (SLOT_COUNT - 1) * gap;
+        int startX = 768 - 10 - totalWidth;
+        int y = 8;
+
+        boolean aiLocked = aiAssistant != null && aiAssistant.isLocked(rebirths, bossName);
+        int clueCount = backpack != null ? backpack.getCount("Clue Scroll") : 0;
+        int keyCount = backpack != null ? backpack.getCount("Answer Key") : 0;
+
+        String[] hotkeys = {"F1", "F2", "F3"};
+        String[] titles = {"AI", "CLUE", "KEY"};
+        String[] statuses = {
+                aiLocked ? "LOCKED" : "READY",
+                "x" + clueCount,
+                "x" + keyCount
+        };
+
+        Font hotkeyFont = new Font(Font.MONOSPACED, Font.PLAIN, 10);
+        Font titleFont = new Font(Font.MONOSPACED, Font.BOLD, 12);
+        Font statusFont = new Font(Font.MONOSPACED, Font.BOLD, 10);
+
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            int x = startX + i * (slotW + gap);
+            boolean isLockedSlot = (i == 0 && aiLocked);
+            Color bg = isLockedSlot ? new Color(55, 20, 25) : new Color(20, 24, 38);
+            Color border = isLockedSlot ? new Color(220, 75, 75) : new Color(110, 150, 210);
+            Color statusColor = isLockedSlot
+                    ? new Color(255, 110, 110)
+                    : (i > 0 && statuses[i].equals("x0") ? UiTheme.CREAM_DIM : new Color(140, 230, 160));
+
+            UiTheme.panel(g, x, y, slotW, slotH, bg, border);
+
+            int centerX = x + slotW / 2;
+            g.setFont(hotkeyFont);
+            UiTheme.centeredText(g, hotkeys[i], centerX, y + 13, Color.LIGHT_GRAY);
+
+            g.setFont(titleFont);
+            UiTheme.centeredText(g, titles[i], centerX, y + 29, Color.WHITE);
+
+            g.setFont(statusFont);
+            UiTheme.centeredText(g, statuses[i], centerX, y + 44, statusColor);
         }
     }
 }

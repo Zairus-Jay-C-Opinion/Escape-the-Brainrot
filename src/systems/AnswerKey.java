@@ -1,17 +1,22 @@
 package systems;
 
+import challenge.Challenge;
 import exception.ToolLockedException;
 
-// TODO (Aeron)
-/** Item that reveals the correct answer to the current question. */
-public class AnswerKey extends Item implements Usable {
+/**
+ * Consumable item that reveals the solution for the current challenge.
+ */
+public class AnswerKey extends Item {
 
     public AnswerKey() {
-        super("Answer Key", "Reveals the correct answer."); // TODO (Aeron): final wording
+        super("Answer Key", "Reveals the answer for the current challenge.");
     }
 
     @Override
-    public void use(BrainrotGauge gauge) throws ToolLockedException {
-        // TODO (Aeron)
+    public String useOnChallenge(Challenge currentChallenge) throws ToolLockedException {
+        if (currentChallenge == null) {
+            return "No active challenge to unlock.";
+        }
+        return "Answer Key: " + currentChallenge.getExplanation();
     }
 }
