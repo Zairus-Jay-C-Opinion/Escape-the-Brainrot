@@ -47,6 +47,7 @@ public class Player extends Entity {
         return moving;
     }
 
+    /** Teleports the player to a tile (used when loading a saved checkpoint). */
     public void setTilePosition(int tileX, int tileY) {
         placeAtTile(tileX, tileY);
         moving = false;
