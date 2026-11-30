@@ -208,6 +208,11 @@ public class Hud {
     /** Renders the three interactive top-right tool slots (AI Assistant, Clue Scroll, Answer Key) during battle. */
     public void drawToolSlots(Graphics2D g, Backpack backpack, AiAssistant aiAssistant,
                               int rebirths, String bossName) {
+        drawToolSlots(g, backpack, aiAssistant, rebirths, bossName, false);
+    }
+
+    public void drawToolSlots(Graphics2D g, Backpack backpack, AiAssistant aiAssistant,
+                              int rebirths, String bossName, boolean toolsCorrupted) {
         int slotW = 46;
         int slotH = 50;
         int gap = 4;
@@ -215,25 +220,23 @@ public class Hud {
         int startX = 768 - 10 - totalWidth;
         int y = 8;
 
-        boolean aiLocked = aiAssistant != null && aiAssistant.isLocked(rebirths, bossName);
+        boolean aiLocked = toolsCorrupted || (aiAssistant != null && aiAssistant.isLocked(rebirths, bossName));
         int clueCount = backpack != null ? backpack.getCount("Clue Scroll") : 0;
         int keyCount = backpack != null ? backpack.getCount("Answer Key") : 0;
 
         String[] hotkeys = {"F1", "F2", "F3"};
-        String[] titles = {"AI", "CLUE", "KEY"};
         String[] statuses = {
-                aiLocked ? "LOCKED" : "READY",
-                "x" + clueCount,
-                "x" + keyCount
+                toolsCorrupted ? "CORRUPT" : (aiLocked ? "LOCKED" : "READY"),
+                toolsCorrupted ? "CORRUPT" : ("x" + clueCount),
+                toolsCorrupted ? "CORRUPT" : ("x" + keyCount)
         };
 
-        Font hotkeyFont = new Font(Font.MONOSPACED, Font.PLAIN, 10);
-        Font titleFont = new Font(Font.MONOSPACED, Font.BOLD, 12);
-        Font statusFont = new Font(Font.MONOSPACED, Font.BOLD, 10);
+        Font hotkeyFont = new Font(Font.MONOSPACED, Font.PLAIN, 9);
+        Font statusFont = new Font(Font.MONOSPACED, Font.BOLD, 9);
 
         for (int i = 0; i < SLOT_COUNT; i++) {
             int x = startX + i * (slotW + gap);
-            boolean isLockedSlot = (i == 0 && aiLocked);
+            boolean isLockedSlot = toolsCorrupted || (i == 0 && aiLocked);
             Color bg = isLockedSlot ? new Color(55, 20, 25) : new Color(20, 24, 38);
             Color border = isLockedSlot ? new Color(220, 75, 75) : new Color(110, 150, 210);
             Color statusColor = isLockedSlot
@@ -244,13 +247,41 @@ public class Hud {
 
             int centerX = x + slotW / 2;
             g.setFont(hotkeyFont);
-            UiTheme.centeredText(g, hotkeys[i], centerX, y + 13, Color.LIGHT_GRAY);
+            UiTheme.centeredText(g, hotkeys[i], centerX, y + 11, Color.LIGHT_GRAY);
 
-            g.setFont(titleFont);
-            UiTheme.centeredText(g, titles[i], centerX, y + 29, Color.WHITE);
+            drawToolIcon(g, i, centerX, y + 23, isLockedSlot);
 
             g.setFont(statusFont);
-            UiTheme.centeredText(g, statuses[i], centerX, y + 44, statusColor);
+            UiTheme.centeredText(g, statuses[i], centerX, y + 45, statusColor);
+        }
+    }
+
+    private void drawToolIcon(Graphics2D g, int slot, int cx, int cy, boolean dimmed) {
+        if (slot == 0) {
+            // AI chip / bot head
+            g.setColor(dimmed ? new Color(140, 70, 80) : new Color(120, 200, 255));
+            g.fillRoundRect(cx - 8, cy - 6, 16, 12, 3, 3);
+            g.setColor(dimmed ? new Color(220, 80, 90) : new Color(255, 230, 110));
+            g.fillOval(cx - 4, cy - 3, 3, 3);
+            g.fillOval(cx + 1, cy - 3, 3, 3);
+            g.drawLine(cx, cy - 9, cx, cy - 6);
+        } else if (slot == 1) {
+            // Clue Scroll
+            g.setColor(dimmed ? new Color(140, 110, 100) : new Color(235, 215, 165));
+            g.fillRect(cx - 7, cy - 6, 14, 12);
+            g.setColor(dimmed ? new Color(100, 70, 70) : new Color(180, 150, 95));
+            g.fillRect(cx - 8, cy - 7, 16, 3);
+            g.fillRect(cx - 8, cy + 4, 16, 3);
+            g.setColor(new Color(90, 150, 210));
+            g.drawLine(cx - 4, cy - 1, cx + 4, cy - 1);
+            g.drawLine(cx - 4, cy + 2, cx + 2, cy + 2);
+        } else {
+            // Answer Key
+            g.setColor(dimmed ? new Color(150, 120, 80) : new Color(245, 205, 90));
+            g.drawOval(cx - 8, cy - 4, 7, 7);
+            g.fillRect(cx - 1, cy - 1, 10, 2);
+            g.fillRect(cx + 4, cy + 1, 2, 4);
+            g.fillRect(cx + 7, cy + 1, 2, 3);
         }
     }
 }

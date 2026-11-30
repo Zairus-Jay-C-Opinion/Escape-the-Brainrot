@@ -104,10 +104,12 @@ public class BattleState extends GameState {
     private final KeyEventDispatcher keyDispatcher;
 
     private static final String[] PAUSE_OPTIONS = { "Resume", "Settings", "Quit to Map" };
-    private static final Rectangle PAUSE_BTN = new Rectangle(604, 8, 34, 34);
+    private static final Rectangle PAUSE_BTN = new Rectangle(572, 8, 34, 34);
     private boolean paused;
     private int pauseSelection = 0;
     private String pauseStatusMessage = "";
+    private String toolModalTitle;
+    private String toolModalBody;
 
     private final Backpack backpack = new Backpack();
     private final AiAssistant aiAssistant = new AiAssistant();
@@ -389,9 +391,8 @@ public class BattleState extends GameState {
         floating.add("+" + cost + " STRAIN", hud.getStrainLabelX(), hud.getStrainLabelY(), new Color(255, 90, 100));
         shakeTicksLeft = SHAKE_TICKS;
         typed = "";
-        // The hint comes from getHint, never getExplanation, so the answer stays
-        // hidden.
-        dialogue.show(boss.getName(), boss.getWrongLine() + "\nHint: " + current.getHint());
+        // Don't reveal the hint on wrong answers; hints come from Clue Scroll / AI Assistant.
+        dialogue.show(boss.getName(), boss.getWrongLine());
         checkFried();
     }
 
@@ -432,6 +433,9 @@ public class BattleState extends GameState {
         stage = Stage.DEFEAT;
         timer.setPaused(true);
         gauge.clearRot(boss.getRotShare());
+        if (gauge.getRot() <= 0) {
+            gauge.clearStrain();
+        }
         boss.onDefeat();
         bossView.startDefeat();
         dialogue.show(boss.getName(), boss.getHitLine());
@@ -527,6 +531,18 @@ public class BattleState extends GameState {
         int mouseY = mouse.getY();
         boolean mouseMoved = mouseX != lastMouseX || mouseY != lastMouseY;
 
+        if (toolModalBody != null) {
+            boolean dismiss = clicked || keys.stream().anyMatch(k ->
+                    k[0] == KeyEvent.VK_ENTER || k[0] == KeyEvent.VK_SPACE || k[0] == KeyEvent.VK_ESCAPE);
+            if (dismiss) {
+                Sound.playSfx("/sounds/click.wav");
+                toolModalTitle = null;
+                toolModalBody = null;
+                timer.setPaused(false);
+            }
+            return;
+        }
+
         if (clicked && PAUSE_BTN.contains(mouseX, mouseY)) {
             setPaused(!paused);
             return;
@@ -552,6 +568,19 @@ public class BattleState extends GameState {
                 }
             }
             return;
+        }
+
+        if (clicked && mouseY >= 8 && mouseY <= 58) {
+            if (mouseX >= 612 && mouseX <= 658) {
+                useAiAssistant();
+                return;
+            } else if (mouseX >= 662 && mouseX <= 708) {
+                useConsumable("Clue Scroll");
+                return;
+            } else if (mouseX >= 712 && mouseX <= 758) {
+                useConsumable("Answer Key");
+                return;
+            }
         }
 
         for (int[] k : keys) {
@@ -591,28 +620,48 @@ public class BattleState extends GameState {
         }
     }
 
+    private boolean toolsCorrupted() {
+        return boss != null && boss.getCurrentPhase() == Phase.FINAL;
+    }
+
+    private void openToolModal(String title, String body) {
+        this.toolModalTitle = title;
+        this.toolModalBody = body;
+        timer.setPaused(true);
+    }
+
     public void useAiAssistant() {
-        if (stage != Stage.QUESTION || paused) {
+        if (stage != Stage.QUESTION || paused || toolModalBody != null) {
+            return;
+        }
+        if (toolsCorrupted()) {
+            openToolModal("TOOLS CORRUPTED", "Your tools have been corrupted! Rely on your own knowledge.");
             return;
         }
         String bossName = boss != null ? boss.getName() : "";
         try {
             String hint = aiAssistant.assist(getCurrentChallenge(), rebirthCount, bossName);
-            int cost = aiAssistant.getStrainCost();
+            int cost = aiAssistant.getStrainCost(bossName);
             if (gauge != null && cost > 0) {
                 gauge.addStrain(cost);
                 hud.flashWarning();
                 floating.add("+" + cost + " STRAIN", hud.getStrainLabelX(), hud.getStrainLabelY(), new Color(255, 90, 100));
             }
-            dialogue.show("AI ASSISTANT", hint + " (+" + cost + " Strain)");
             checkFried();
+            if (stage != Stage.FRIED) {
+                openToolModal("AI ASSISTANT (+" + cost + " STRAIN)", hint);
+            }
         } catch (ToolLockedException e) {
-            dialogue.show("SYSTEM", e.getMessage());
+            openToolModal("AI LOCKED", e.getMessage());
         }
     }
 
     public void useConsumable(String itemName) {
-        if (stage != Stage.QUESTION || paused) {
+        if (stage != Stage.QUESTION || paused || toolModalBody != null) {
+            return;
+        }
+        if (toolsCorrupted()) {
+            openToolModal("TOOLS CORRUPTED", "Your tools have been corrupted! Rely on your own knowledge.");
             return;
         }
         String bossName = boss != null ? boss.getName() : "";
@@ -621,9 +670,9 @@ public class BattleState extends GameState {
                 + " rebirths or against " + Config.getAiLockFinalBossName() + ".";
         try {
             String result = backpack.useItem(itemName, getCurrentChallenge(), locked, lockReason);
-            dialogue.show(itemName.toUpperCase(), result);
+            openToolModal(itemName.toUpperCase(), result);
         } catch (ToolLockedException e) {
-            dialogue.show("SYSTEM", e.getMessage());
+            openToolModal("TOOL LOCKED", e.getMessage());
         }
     }
 
@@ -715,7 +764,11 @@ public class BattleState extends GameState {
             bossView.setEnraged(style.accent());
             slam.start(boss.getCurrentPhase().getLabel(), style.accent());
             backdrop.setStyle(style);
-            dialogue.show(boss.getName(), boss.getPhaseLine(boss.getCurrentPhase()));
+            String phaseLine = boss.getPhaseLine(boss.getCurrentPhase());
+            if (boss.getCurrentPhase() == Phase.FINAL) {
+                phaseLine = "YOUR TOOLS HAVE BEEN CORRUPTED!\n" + phaseLine;
+            }
+            dialogue.show(boss.getName(), phaseLine);
             shakeTicksLeft = SHAKE_TICKS;
         }
         if (stageTicks >= PHASE_TOTAL_TICKS) {
@@ -754,14 +807,17 @@ public class BattleState extends GameState {
             drawFight(scene);
         }
         hud.draw(scene);
-        hud.drawToolSlots(scene, backpack, aiAssistant, rebirthCount, boss != null ? boss.getName() : "");
+        hud.drawToolSlots(scene, backpack, aiAssistant, rebirthCount,
+                boss != null ? boss.getName() : "", toolsCorrupted());
         if (stage == Stage.QUESTION) {
             drawPauseButton(scene);
         }
         floating.draw(scene);
         slam.draw(scene);
         dialogue.draw(scene);
-        if (paused) {
+        if (toolModalBody != null) {
+            renderToolModal(scene);
+        } else if (paused) {
             renderPauseOverlay(scene);
         }
         vhs.present(g);
@@ -847,5 +903,54 @@ public class BattleState extends GameState {
 
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         UiTheme.centeredText(g, "UP/DOWN to select, ENTER to confirm, ESC to resume", cx, by + 276, new Color(150, 160, 180));
+    }
+
+    private void renderToolModal(Graphics2D g) {
+        g.setColor(new Color(6, 8, 14, 195));
+        g.fillRect(0, 0, GamePanel.SCREEN_WIDTH, GamePanel.SCREEN_HEIGHT);
+
+        int bx = 144;
+        int by = 178;
+        int bw = 480;
+        int bh = 220;
+        boolean corrupt = toolsCorrupted();
+        Color border = corrupt ? new Color(220, 75, 75) : UiTheme.TEAL;
+        UiTheme.panel(g, bx, by, bw, bh, new Color(18, 22, 34), border);
+
+        int cx = GamePanel.SCREEN_WIDTH / 2;
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+        UiTheme.centeredText(g, toolModalTitle, cx, by + 40, corrupt ? new Color(255, 100, 110) : UiTheme.CREAM);
+
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+        int lineY = by + 84;
+        for (String line : wrapModalText(toolModalBody, 48)) {
+            UiTheme.centeredText(g, line, cx, lineY, new Color(215, 230, 235));
+            lineY += 22;
+        }
+
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        UiTheme.centeredText(g, "Press ENTER, ESC, or click to continue", cx, by + bh - 22, new Color(150, 165, 185));
+    }
+
+    private static List<String> wrapModalText(String text, int maxChars) {
+        List<String> lines = new ArrayList<>();
+        if (text == null || text.isBlank()) {
+            return lines;
+        }
+        StringBuilder currentLine = new StringBuilder();
+        for (String word : text.split("\\s+")) {
+            if (currentLine.length() + word.length() + 1 > maxChars && currentLine.length() > 0) {
+                lines.add(currentLine.toString());
+                currentLine.setLength(0);
+            }
+            if (currentLine.length() > 0) {
+                currentLine.append(' ');
+            }
+            currentLine.append(word);
+        }
+        if (currentLine.length() > 0) {
+            lines.add(currentLine.toString());
+        }
+        return lines;
     }
 }
