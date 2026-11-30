@@ -17,6 +17,6 @@ public class ClueScroll extends Item {
         if (currentChallenge == null) {
             return "No active challenge to inspect.";
         }
-        return "Clue [" + currentChallenge.getDifficulty() + "]: " + currentChallenge.getExplanation();
+        return "Clue [" + currentChallenge.getDifficulty() + "]: " + currentChallenge.getHint();
     }
 }

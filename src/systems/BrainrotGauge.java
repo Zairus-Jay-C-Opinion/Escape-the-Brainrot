@@ -62,6 +62,11 @@ public class BrainrotGauge {
         rot = Math.max(0, rot - amount);
     }
 
+    /** Clears all Strain (used when the final boss is defeated). */
+    public void clearStrain() {
+        strain = 0;
+    }
+
     /** Puts Strain back to its starting value, used after the brain gets fried. */
     public void resetStrain() {
         strain = Config.getDouble("strain.start");

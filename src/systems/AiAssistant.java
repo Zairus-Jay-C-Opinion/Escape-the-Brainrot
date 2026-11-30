@@ -19,6 +19,26 @@ public class AiAssistant {
         return Math.max(0, Config.getAiStrainCost());
     }
 
+    /** Scales the AI Strain cost up for later bosses. */
+    public int getStrainCost(String bossName) {
+        int base = getStrainCost();
+        int step = Math.max(0, Config.getInt("ai.strainStepPerBoss", 8));
+        int tier = 0;
+        if (bossName != null) {
+            String lower = bossName.toLowerCase();
+            if (lower.contains("bombardiro")) {
+                tier = 1;
+            } else if (lower.contains("tralalero")) {
+                tier = 2;
+            } else if (lower.contains("liril")) {
+                tier = 3;
+            } else if (lower.contains("tung")) {
+                tier = 4;
+            }
+        }
+        return base + tier * step;
+    }
+
     public boolean isLocked(int rebirths, String bossName) {
         int lockThreshold = Config.getAiLockAfterRebirths();
         if (rebirths >= lockThreshold) {
@@ -41,6 +61,6 @@ public class AiAssistant {
         if (currentChallenge == null) {
             return "AI Assistant: No active challenge right now.";
         }
-        return "AI Hint: " + currentChallenge.getExplanation();
+        return "AI Answer: " + currentChallenge.getExplanation();
     }
 }
