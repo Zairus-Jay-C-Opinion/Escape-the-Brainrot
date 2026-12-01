@@ -10,6 +10,8 @@ import battle.TungTungTungSahur;
 import engine.InputHandler.Action;
 import exception.AssetLoadException;
 import exception.LevelLoadException;
+import exception.SaveDataException;
+import systems.SaveManager;
 import ui.Hud;
 import ui.UiTheme;
 import world.TileMap;
@@ -61,6 +63,7 @@ public class WorldMapState extends GameState {
     private static final Color SELECT_GLOW = new Color(235, 220, 140);
     private static final Color FINAL_CRIMSON = new Color(220, 40, 55);
     private static final Font LABEL_FONT = new Font(Font.MONOSPACED, Font.BOLD, 10);
+    private static final Rectangle MENU_BTN = new Rectangle(520, 10, 82, 28);
 
     private final BufferedImage background;
     private final List<Channel> channels = new ArrayList<>();
@@ -72,10 +75,16 @@ public class WorldMapState extends GameState {
     private int selected = 0;
     private int tick = 0;
     private String statusText = "Select a channel.";
+    private boolean menuOpen = false;
+    private int menuSelection = 0;
     private int lastMouseX = -1;
     private int lastMouseY = -1;
 
     public WorldMapState(StateManager manager) {
+        this(manager, 0);
+    }
+
+    public WorldMapState(StateManager manager, int defeatedCount) {
         super(manager);
         this.background = loadSprite("/sprites/ui/world_map.jpeg");
 
@@ -93,12 +102,35 @@ public class WorldMapState extends GameState {
         channels.add(new Channel("67", new Boss67(),
                 "/maps/map_67.csv", TileMap.Theme.FINAL, new Rectangle(298, 38, 170, 134), 4, true));
 
-        for (Channel c : channels) {
+        for (int i = 0; i < channels.size(); i++) {
+            Channel c = channels.get(i);
             if (c.boss != null) {
+                if (i < defeatedCount) {
+                    c.boss.takeDamage(c.boss.getMaxHp());
+                }
                 bosses.add(c.boss);
             }
         }
         this.hud = new Hud(manager.getGauge(), bosses);
+    }
+
+    private int countDefeated() {
+        int count = 0;
+        for (Boss b : bosses) {
+            if (b.isDefeated()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void saveProgress() {
+        try {
+            new SaveManager().saveCheckpoint("world_map", 1, 1, manager.getGauge(),
+                    manager.getRebirthManager().getRebirthCount(), countDefeated());
+        } catch (SaveDataException e) {
+            statusText = "Save failed: " + e.getMessage();
+        }
     }
 
     private static BufferedImage loadSprite(String path) {
@@ -150,6 +182,45 @@ public class WorldMapState extends GameState {
         InputHandler input = manager.getInput();
         MouseInput mouse = manager.getMouse();
 
+        int mx = mouse.getX();
+        int my = mouse.getY();
+        boolean mouseMoved = mx != lastMouseX || my != lastMouseY;
+        lastMouseX = mx;
+        lastMouseY = my;
+
+        if (mouse.wasClicked() && MENU_BTN.contains(mx, my)) {
+            Sound.playSfx("/sounds/click.wav");
+            menuOpen = !menuOpen;
+            return;
+        }
+
+        if (menuOpen) {
+            if (input.wasPressed(Action.UP)) {
+                menuSelection = (menuSelection + 2) % 3;
+                Sound.playSfx("/sounds/click.wav");
+            } else if (input.wasPressed(Action.DOWN)) {
+                menuSelection = (menuSelection + 1) % 3;
+                Sound.playSfx("/sounds/click.wav");
+            } else if (input.wasPressed(Action.CONFIRM)) {
+                activateMenuOption();
+                return;
+            }
+            for (int i = 0; i < 3; i++) {
+                Rectangle opt = new Rectangle(260, 250 + i * 38, 248, 30);
+                if (opt.contains(mx, my)) {
+                    if (mouseMoved) {
+                        menuSelection = i;
+                    }
+                    if (mouse.wasClicked()) {
+                        menuSelection = i;
+                        activateMenuOption();
+                        return;
+                    }
+                }
+            }
+            return;
+        }
+
         if (input.wasPressed(Action.LEFT) || input.wasPressed(Action.UP)) {
             selected = (selected - 1 + channels.size()) % channels.size();
             statusText = "Select a channel.";
@@ -159,12 +230,6 @@ public class WorldMapState extends GameState {
             statusText = "Select a channel.";
             Sound.playSfx("/sounds/click.wav");
         }
-
-        int mx = mouse.getX();
-        int my = mouse.getY();
-        boolean mouseMoved = mx != lastMouseX || my != lastMouseY;
-        lastMouseX = mx;
-        lastMouseY = my;
 
         for (int i = 0; i < channels.size(); i++) {
             if (channels.get(i).screen.contains(mx, my)) {
@@ -180,6 +245,20 @@ public class WorldMapState extends GameState {
 
         if (input.wasPressed(Action.CONFIRM)) {
             activateSelected();
+        }
+    }
+
+    private void activateMenuOption() {
+        Sound.playSfx("/sounds/click.wav");
+        switch (menuSelection) {
+            case 0 -> menuOpen = false;
+            case 1 -> Sound.toggleMute();
+            case 2 -> {
+                saveProgress();
+                menuOpen = false;
+                manager.setState(new TitleState(manager));
+            }
+            default -> { }
         }
     }
 
@@ -220,7 +299,47 @@ public class WorldMapState extends GameState {
                 GamePanel.SCREEN_HEIGHT - 16, UiTheme.CREAM);
 
         hud.draw(scene);
+        hud.drawToolSlots(scene, manager.getBackpack(), manager.getAiAssistant(),
+                manager.getRebirthManager().getRebirthCount(), "");
+        drawMenuButton(scene);
+        if (menuOpen) {
+            drawMenuOverlay(scene);
+        }
         vhs.present(g);
+    }
+
+    private void drawMenuButton(Graphics2D g) {
+        UiTheme.panel(g, MENU_BTN.x, MENU_BTN.y, MENU_BTN.width, MENU_BTN.height,
+                new Color(14, 18, 30, 220), UiTheme.TEAL);
+        g.setFont(UiTheme.MONO_BOLD_SMALL);
+        UiTheme.centeredText(g, "MENU", MENU_BTN.x + MENU_BTN.width / 2, MENU_BTN.y + 19, UiTheme.CREAM);
+    }
+
+    private void drawMenuOverlay(Graphics2D g) {
+        g.setColor(new Color(6, 8, 14, 195));
+        g.fillRect(0, 0, GamePanel.SCREEN_WIDTH, GamePanel.SCREEN_HEIGHT);
+
+        int bx = 194;
+        int by = 158;
+        int bw = 380;
+        int bh = 250;
+        UiTheme.panel(g, bx, by, bw, bh, new Color(18, 22, 34), UiTheme.TEAL);
+
+        int cx = GamePanel.SCREEN_WIDTH / 2;
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
+        UiTheme.centeredText(g, "SETTINGS & SAVE", cx, by + 44, UiTheme.CREAM);
+
+        String[] opts = {
+                "Resume",
+                Sound.isMuted() ? "Audio: MUTED" : "Audio: ON",
+                "Save & Quit to Title"
+        };
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+        for (int i = 0; i < opts.length; i++) {
+            boolean sel = (i == menuSelection);
+            String label = (sel ? "> " : "") + opts[i];
+            UiTheme.centeredText(g, label, cx, 270 + i * 38, sel ? SELECT_GLOW : Color.LIGHT_GRAY);
+        }
     }
 
     private void drawChannelTv(Graphics2D g, Channel c, boolean isSelected, int index) {

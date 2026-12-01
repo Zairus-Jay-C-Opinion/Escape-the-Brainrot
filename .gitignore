@@ -9,3 +9,4 @@ art/
 docs/mockups/
 docs/*.pdf
 .claude/
+savegame.properties

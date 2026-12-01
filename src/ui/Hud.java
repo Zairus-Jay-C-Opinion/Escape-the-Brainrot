@@ -140,20 +140,26 @@ public class Hud {
         g.setFont(UiTheme.MONO_BOLD_SMALL);
         UiTheme.shadowText(g, "ROT " + Math.round(shownRot), BAR_X, ROT_LABEL_Y, new Color(176, 128, 224));
 
+        if (bosses.isEmpty()) {
+            double fill = shownRot <= 0.5 ? 0 : Math.min(1.0, shownRot / rotScale);
+            drawSegment(g, BAR_X, BAR_WIDTH, fill, false);
+            return;
+        }
+
         int x = BAR_X;
         double shareTotal = 0;
         for (int i = 0; i < bosses.size(); i++) {
             int share = bosses.get(i).getRotShare();
             shareTotal += share;
             int width = segmentWidth(share);
-            drawSegment(g, x, width, segmentFill[i]);
+            drawSegment(g, x, width, segmentFill[i], true);
             x += width + SEGMENT_GAP;
         }
 
         // Rot that belongs to bosses not on this map yet stays locked as one last segment.
         double leftover = rotScale - shareTotal;
         if (leftover > 0.5) {
-            drawSegment(g, x, BAR_X + BAR_WIDTH - x, 1);
+            drawSegment(g, x, BAR_X + BAR_WIDTH - x, 1, true);
         }
     }
 
@@ -161,14 +167,14 @@ public class Hud {
         return Math.max(8, (int) Math.round(BAR_WIDTH * share / rotScale) - SEGMENT_GAP);
     }
 
-    private void drawSegment(Graphics2D g, int x, int width, double fill) {
+    private void drawSegment(Graphics2D g, int x, int width, double fill, boolean showLock) {
         g.setColor(new Color(24, 14, 34));
         g.fillRect(x, ROT_BAR_Y, width, ROT_BAR_HEIGHT);
         g.setColor(UiTheme.ROT);
         g.fillRect(x, ROT_BAR_Y, (int) Math.round(width * fill), ROT_BAR_HEIGHT);
         g.setColor(new Color(UiTheme.CREAM.getRed(), UiTheme.CREAM.getGreen(), UiTheme.CREAM.getBlue(), 170));
         g.drawRect(x, ROT_BAR_Y, width - 1, ROT_BAR_HEIGHT - 1);
-        if (fill > 0.3) {
+        if (showLock && fill > 0.3) {
             drawLock(g, x + width / 2, ROT_BAR_Y + ROT_BAR_HEIGHT / 2, (float) fill);
         }
     }
