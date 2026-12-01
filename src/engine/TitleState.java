@@ -270,7 +270,10 @@ public class TitleState extends GameState {
     private void activateSelected() {
         Sound.playSfx("/sounds/click.wav");
         switch (menu[selected]) {
-            case NEW_GAME -> fading = true;
+            case NEW_GAME -> {
+                manager.resetRunSystems();
+                fading = true;
+            }
             case LOAD_GAME -> handleLoadGame();
             case EXIT -> System.exit(0);
             default -> { }
@@ -296,7 +299,10 @@ public class TitleState extends GameState {
             int strain = Integer.parseInt(data.getProperty("gauge.strain"));
             int rot = Integer.parseInt(data.getProperty("gauge.rot"));
             int rebirths = Integer.parseInt(data.getProperty("rebirth.count"));
+            int defeatedBosses = Integer.parseInt(data.getProperty("bosses.defeated", "0"));
 
+            manager.getGauge().setStrain(strain);
+            manager.getGauge().setRot(rot);
             if (gauge != null) {
                 gauge.setStrain(strain);
                 gauge.setRot(rot);
@@ -309,7 +315,8 @@ public class TitleState extends GameState {
 
             statusMessage = "";
             errorMessage = null;
-            startOverworld();
+            rainSound.close();
+            manager.setState(new WorldMapState(manager, defeatedBosses));
         } catch (SaveDataException e) {
             statusMessage = "Load failed: " + e.getMessage();
             errorMessage = statusMessage;

@@ -103,7 +103,15 @@ public class OverworldState extends GameState {
             }
         } else if (justArrived && tile == TileMap.PORTAL && worldMap != null) {
             Sound.playSfx("/sounds/portal.wav");
-            manager.setState(worldMap);
+            if (levelBoss instanceof battle.Boss67) {
+                manager.setState(new ReportState(manager));
+            } else if (levelBoss != null) {
+                boolean rewardKey = levelBoss.getName().toLowerCase().contains("bombardiro")
+                        || levelBoss.getName().toLowerCase().contains("liril");
+                manager.setState(new BonusQuizState(manager, worldMap, rewardKey));
+            } else {
+                manager.setState(worldMap);
+            }
         }
     }
 
@@ -159,6 +167,8 @@ public class OverworldState extends GameState {
         g.setClip(savedClip);
 
         hud.draw(g);
+        hud.drawToolSlots(g, manager.getBackpack(), manager.getAiAssistant(),
+                manager.getRebirthManager().getRebirthCount(), "");
 
         // Sits in the HUD strip between the gauge and the item slots, so the map never covers it.
         g.setColor(Color.WHITE);

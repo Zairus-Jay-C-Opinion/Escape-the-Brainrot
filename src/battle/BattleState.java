@@ -111,8 +111,8 @@ public class BattleState extends GameState {
     private String toolModalTitle;
     private String toolModalBody;
 
-    private final Backpack backpack = new Backpack();
-    private final AiAssistant aiAssistant = new AiAssistant();
+    private final Backpack backpack;
+    private final AiAssistant aiAssistant;
     private int rebirthCount = 0;
 
     private Stage stage = Stage.INTRO;
@@ -136,6 +136,8 @@ public class BattleState extends GameState {
         this.returnTo = returnTo;
         this.boss = boss;
         this.gauge = gauge;
+        this.backpack = manager != null ? manager.getBackpack() : new Backpack();
+        this.aiAssistant = manager != null ? manager.getAiAssistant() : new AiAssistant();
         if (manager != null && manager.getRebirthManager() != null) {
             this.rebirthCount = manager.getRebirthManager().getRebirthCount();
         }
@@ -356,6 +358,9 @@ public class BattleState extends GameState {
         floating.add("-" + damage, BOSS_AREA_X + BOSS_AREA_WIDTH / 2 + 40, BOSS_AREA_Y + 70, new Color(255, 235, 140));
 
         String note = noteFor(current);
+        if (manager != null) {
+            manager.getStats().recordAnswer(boss.getConcept(), true);
+        }
         if (boss.isDefeated()) {
             startDefeat();
         } else if (boss.getCurrentPhase() != before) {
@@ -392,6 +397,9 @@ public class BattleState extends GameState {
         shakeTicksLeft = SHAKE_TICKS;
         typed = "";
         // Don't reveal the hint on wrong answers; hints come from Clue Scroll / AI Assistant.
+        if (manager != null) {
+            manager.getStats().recordAnswer(boss.getConcept(), false);
+        }
         dialogue.show(boss.getName(), boss.getWrongLine());
         checkFried();
     }
@@ -435,6 +443,9 @@ public class BattleState extends GameState {
         gauge.clearRot(boss.getRotShare());
         if (gauge.getRot() <= 0) {
             gauge.clearStrain();
+        }
+        if (manager != null) {
+            manager.getStats().recordBossDefeated();
         }
         boss.onDefeat();
         bossView.startDefeat();
@@ -641,6 +652,9 @@ public class BattleState extends GameState {
         String bossName = boss != null ? boss.getName() : "";
         try {
             String hint = aiAssistant.assist(getCurrentChallenge(), rebirthCount, bossName);
+            if (manager != null) {
+                manager.getStats().recordAiUse();
+            }
             int cost = aiAssistant.getStrainCost(bossName);
             if (gauge != null && cost > 0) {
                 gauge.addStrain(cost);
@@ -670,6 +684,9 @@ public class BattleState extends GameState {
                 + " rebirths or against " + Config.getAiLockFinalBossName() + ".";
         try {
             String result = backpack.useItem(itemName, getCurrentChallenge(), locked, lockReason);
+            if (manager != null) {
+                manager.getStats().recordItemUse();
+            }
             openToolModal(itemName.toUpperCase(), result);
         } catch (ToolLockedException e) {
             openToolModal("TOOL LOCKED", e.getMessage());

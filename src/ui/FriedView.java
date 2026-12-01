@@ -1,11 +1,15 @@
 package ui;
 
+import engine.AssetManager;
+import exception.AssetLoadException;
+
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
+import java.awt.image.BufferedImage;
 import java.util.Random;
 
 /** The "BRAIN FRIED." screen: a hunched kid lit by his phone, walled in by glowing screens. Owner: Zrs. */
@@ -16,8 +20,16 @@ public class FriedView {
     private record Screen(int x, int y, int w, int h, float hue, int phase) { }
 
     private final Screen[] screens;
+    private final BufferedImage background;
 
     public FriedView() {
+        BufferedImage loaded = null;
+        try {
+            loaded = AssetManager.getImage("/sprites/ui/brain_fried.jpeg");
+        } catch (AssetLoadException ignored) {
+        }
+        this.background = loaded;
+
         Random random = new Random(7);
         screens = new Screen[18];
         for (int i = 0; i < screens.length; i++) {
@@ -31,6 +43,14 @@ public class FriedView {
     }
 
     public void draw(Graphics2D g, int tick) {
+        if (background != null) {
+            g.drawImage(background, 0, 0, 768, 576, null);
+            g.setColor(new Color(8, 4, 14, 70));
+            g.fillRect(0, 0, 768, 576);
+            drawTitle(g, tick);
+            return;
+        }
+
         g.setPaint(new GradientPaint(0, 0, new Color(8, 4, 14), 0, 576, new Color(20, 8, 28)));
         g.fillRect(0, 0, 768, 576);
 
