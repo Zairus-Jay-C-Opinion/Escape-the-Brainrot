@@ -1,7 +1,10 @@
 package battle;
 
+import java.util.List;
+
 /**
- * Abstract boss base class with HP, locked Rot, and phase transitions.
+ * Abstract boss: HP, locked Rot, phase changes, and all the data a fight needs (sprite, questions, dialogue, look).
+ * Subclasses override the getters to make a boss their own, so the battle screen never needs to know which boss it has.
  * Owner: Andrew.
  */
 public abstract class Boss {
@@ -35,6 +38,11 @@ public abstract class Boss {
         return currentHp;
     }
 
+    /** The share of the player's Rot that disappears when this boss is beaten. */
+    public int getRotShare() {
+        return lockedRot;
+    }
+
     public int getLockedRot() {
         return lockedRot;
     }
@@ -54,7 +62,13 @@ public abstract class Boss {
     }
 
     private void checkPhaseTransition() {
-        if (!isDefeated() && currentPhase == Phase.NORMAL && currentHp <= maxHp / 2) {
+        if (isDefeated()) {
+            return;
+        }
+        if (hasPhase3() && currentPhase != Phase.FINAL && currentHp <= getPhase3Hp()) {
+            currentPhase = Phase.FINAL;
+            onPhaseChange(currentPhase);
+        } else if (hasPhase2() && currentPhase == Phase.NORMAL && currentHp <= getPhase2Hp()) {
             currentPhase = Phase.ENRAGED;
             onPhaseChange(currentPhase);
         }
@@ -64,16 +78,122 @@ public abstract class Boss {
         return currentHp <= 0;
     }
 
-    /**
-     * Hook called when the boss enters a new phase. Subclasses may override.
-     */
-    public void onPhaseChange(Phase newPhase) {
-        System.out.println(name + " entered " + newPhase.getLabel() + "!");
+    /** Back to full HP and Phase 1, for a retry after the brain got fried. Never call on a defeated boss. */
+    public void reset() {
+        currentHp = maxHp;
+        currentPhase = Phase.NORMAL;
+    }
+
+    /** Hook called when the boss enters a new phase. Subclasses may override. */
+    public void onPhaseChange(Phase newPhase) { }
+
+    public abstract void onDefeat();
+
+    /** Whether this boss enters Phase 2 at low HP. Early bosses stay in Phase 1. */
+    public boolean hasPhase2() {
+        return false;
+    }
+
+    /** HP at or below which Phase 2 begins (equal to the number of Phase 2 questions). */
+    public int getPhase2Hp() {
+        return maxHp / 2;
+    }
+
+    /** Whether this boss enters Phase 3 (Overdrive / Final phase). */
+    public boolean hasPhase3() {
+        return false;
+    }
+
+    /** HP at or below which Phase 3 begins (equal to the number of Phase 3 questions). */
+    public int getPhase3Hp() {
+        return 1;
+    }
+
+    /** The OOP concept this boss tests, shown on the code terminal. */
+    public String getConcept() {
+        return "Java OOP";
+    }
+
+    /** Classpath path of the sprite image. A missing file is replaced by a silhouette. */
+    public String getSpritePath() {
+        return "/sprites/bosses/missing.png";
+    }
+
+    public String getPhase2SpritePath() {
+        return null;
+    }
+
+    public String getPhase3SpritePath() {
+        return null;
+    }
+
+    public String getPhaseSpritePath(Phase phase) {
+        return switch (phase) {
+            case NORMAL -> getSpritePath();
+            case ENRAGED -> getPhase2SpritePath();
+            case FINAL -> getPhase3SpritePath();
+        };
+    }
+
+    /** Optional challenge file used exclusively for the final HP point (e.g., 67's climax question). */
+    public String getClimaxChallengeFile() {
+        return null;
+    }
+
+    /** Classpath paths of the challenge files this boss draws its questions from. */
+    public List<String> getChallengeFiles() {
+        return List.of("/challenges/sample.txt");
     }
 
     public String getIntroLine() {
         return "A brainrot entity approaches!";
     }
 
-    public abstract void onDefeat();
+    public String getHitLine() {
+        return "Ow.";
+    }
+
+    public String getWrongLine() {
+        return "Wrong. Try again.";
+    }
+
+    public String getPhase2Line() {
+        return "You have made me angry.";
+    }
+
+    public String getPhase3Line() {
+        return "This is my final form!";
+    }
+
+    public String getPhaseLine(Phase phase) {
+        return switch (phase) {
+            case NORMAL -> getIntroLine();
+            case ENRAGED -> getPhase2Line();
+            case FINAL -> getPhase3Line();
+        };
+    }
+
+    public String getDefeatLine() {
+        return "Impossible...";
+    }
+
+    public PhaseStyle getPhase1Style() {
+        return PhaseStyle.CALM;
+    }
+
+    public PhaseStyle getPhase2Style() {
+        return PhaseStyle.ENRAGED;
+    }
+
+    public PhaseStyle getPhase3Style() {
+        return PhaseStyle.FINAL;
+    }
+
+    public PhaseStyle getStyle(Phase phase) {
+        return switch (phase) {
+            case NORMAL -> getPhase1Style();
+            case ENRAGED -> getPhase2Style();
+            case FINAL -> getPhase3Style();
+        };
+    }
 }

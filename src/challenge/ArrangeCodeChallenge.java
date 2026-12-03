@@ -41,6 +41,16 @@ public class ArrangeCodeChallenge extends Challenge {
     }
 
     @Override
+    protected String getDefaultHint() {
+        return "Work out which line has to come first, then build from there.";
+    }
+
+    @Override
+    public String getInputHint() {
+        return "Type the line numbers in order, like 1 2 3 4";
+    }
+
+    @Override
     public String getTypeLabel() {
         return "Arrange the Code";
     }
