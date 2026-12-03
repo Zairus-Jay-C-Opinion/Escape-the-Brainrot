@@ -1,60 +1,112 @@
 # Escape the Brainrot: Reclaim Your Mind
 
-## Project Title
-Escape the Brainrot: Reclaim Your Mind
+A 2D retro psychological-horror educational RPG built in **pure Java 21 (Swing & AWT)** with zero external libraries. Players navigate corrupted psychological dungeons, manage their cognitive **Strain** and **Rot**, and defeat six "Italian Brainrot" bosses by solving live **Java Object-Oriented Programming (OOP)** challenges.
+
+---
 
 ## Description
 
+*Escape the Brainrot: Reclaim Your Mind* follows a late-night doomscroller trapped inside a world of decaying CRT television channels after one too many brainrot reels. Each channel hides a dark themed stage guarded by a boss representing core Java OOP pillars. To reclaim their mind and wake up in the morning, the player must explore each chamber, overcome multi-phase OOP coding battles before reaching 100 **Strain** ("Brain Fried"), and shatter all six signals.
 
 ## Problem Being Addressed
 
+- **Learning Engagement:** Traditional OOP drills and static flashcards can feel repetitive and disconnected from problem-solving under pressure.
+- **Cognitive Overload vs. AI Over-Reliance:** Students often lean on AI shortcuts without mastering underlying concepts. The game mirrors this through the **AI Assistant (`F1`)** tool—which helps at the cost of rising Strain—and **Phase 3 Corruption**, which locks all helper tools so players must rely on their own knowledge.
 
 ## Objectives
 
+1. Reinforce all four core OOP principles (**Encapsulation, Inheritance, Polymorphism, Abstraction**) plus interfaces, exception handling, and collections through interactive gameplay.
+2. Demonstrate a clean, modular multi-package Java Swing game architecture built without third-party game engines or frameworks.
+3. Combine atmospheric 2D visuals, custom VHS/CRT post-processing, dynamic audio, and turn-based coding combat into a cohesive user experience.
 
 ## Target Users
 
+- Introductory Computer Science / Java OOP 101 students practicing code tracing, bug spotting, syntax ordering, and concept recall.
+- Instructors looking for an interactive showcase of OOP architecture in pure Java SE.
 
 ## Main Features
 
+- **Cinematic Intro & Outro Cutscenes:** Interactive doomscrolling phone sequence (6 looping animated GIF reels with synced WAV audio), glitch transition, typewriter VHS warnings, and morning recovery ending (`CutsceneState`).
+- **TV Wall Hub (`WorldMapState`):** Six selectable CRT boss channels with save/checkpoint management (`SaveManager`) and looping static audio that clears upon final victory.
+- **Six Dark-Themed RPG Boss Stages (`OverworldState` & `TileMap`):** Hand-aligned `16×24` (`768×1152`) vertical scrolling maps (`Chimpanzini Bananini`, `Bombardiro Crocodilo`, `Tralalero Tralala`, `Lirili Larila`, `Tung Tung Tung Sahur`, and `Boss 67`) with unique per-stage background music, footsteps, boss sigils, and portals.
+- **OOP Combat System (`BattleState`):**
+  - Four challenge types: **Fill-in-the-Blank**, **Predict the Output**, **Spot the Bug**, and **Arrange Code**.
+  - **Multi-Phase Bosses & Modifiers:** Enraged Phase 2 & Phase 3 transformations speed up timers, multiply wrong-answer penalties, shuffle choices, and corrupt helper tools in Phase 3.
+  - **Brainrot Gauge (`Strain` & `Rot`) & Rebirth System:** Tracks cognitive Strain (`0–100`) and per-boss locked Rot, triggering "Brain Fried" resets up to the rebirth limit.
+  - **Helper Tools (`F1` AI Assistant, `F2` Clue Scroll, `F3` Answer Key):** Integrated into the HUD (`Backpack` & `AiAssistant`), replenished via non-repeating post-stage OOP trivia (`BonusQuizState`).
+- **End-of-Game Analytics (`ReportState`):** Displays accuracy per OOP concept, bosses defeated, rebirths, and tool usage summary.
+
+## Controls
+
+- **Overworld Movement:** `W A S D` or `Arrow Keys`
+- **Menus / Cutscenes / Dialogue:** `Enter` / `Space` or **Mouse Click**
+- **Battle Answers:** `1–4` / `A–D` / `Arrow Keys + Enter` / **Mouse Click** (or keyboard typing for text-input challenges)
+- **Helper Tools in Battle:** `F1` (AI Assistant), `F2` (Clue Scroll), `F3` (Answer Key)
+- **Pause / Audio Menu:** On-screen `MENU` button (World Map & Battle)
 
 ## Technologies Used
-- Java 21
-- Swing and AWT (no third-party libraries, no build tool)
+
+Built exclusively with **Java 21 SE** standard libraries (zero third-party dependencies or build tools):
+- **`javax.swing` & `java.awt`:** Windowing (`JFrame`, `JPanel`), `Graphics2D` custom rendering, transformations, gradients, shapes, and font typography.
+- **`javax.imageio` & `java.awt.image`:** Asset loading, pixel flood-fill cutouts, and GIF frame compositing (`BufferedImage`).
+- **`javax.sound.sampled`:** BGM streaming/looping, cached one-shot SFX (`Clip`), and decibel volume control (`FloatControl`).
+- **`java.util` & `java.io`:** Collections, shuffled challenge decks, configuration (`Properties`), and local checkpoint persistence (`savegame.properties`).
 
 ## Team Members and Roles
-| Member | Role |
+
+| Member | Primary Ownership |
 |---|---|
-| Zrs | Engine, world, entities, UI |
-| Andrew | Battles and challenges |
-| Aeron | Systems, exceptions, docs |
+| **Zrs** | Engine loop & windowing, cutscenes, world map hub, overworld maps, entity movement, UI rendering |
+| **Andrew** | Battle state machine, multi-phase bosses, challenge types, loader & deck, AI assistant & tools |
+| **Aeron** | Brainrot Gauge (`Strain`/`Rot`), rebirth & save systems, custom exceptions, documentation |
 
 ## OOP Concepts Demonstrated
 
+- **Encapsulation:** Private fields with invariant-enforcing methods in `BrainrotGauge` (clamped `0–100` strain), `Boss` (HP/phase transitions), `Backpack` (slot limits & lock validation), `Player`, and `TileMap`.
+- **Inheritance:** Class hierarchies under abstract bases `GameState`, `Boss`, `Challenge`, `Item`, `Entity`, and custom `Exception` classes.
+- **Polymorphism:** `StateManager` updates/draws any `GameState` polymorphically; `BattleState` evaluates any `Challenge` subclass and fights any `Boss` subclass through uniform parent contracts.
+- **Abstraction:** `GameState`, `Challenge`, and the `Usable` interface (`AiAssistant`, `ClueScroll`, `AnswerKey`) hide implementation details behind clean contracts; `Config` abstracts `res/config.properties` tuning values.
+- **Exception Handling:** Custom exceptions (`AssetLoadException`, `LevelLoadException`, `InvalidChallengeException`, `SaveDataException`, `ToolLockedException`) handle missing assets, corrupt saves, malformed challenge files, and locked tools safely.
 
 ## Instructions for Running the Program
-You need **JDK 21** installed (`java -version` should say 21).
 
-**Mac / Linux**
-```
+Requires **JDK 21** (`java -version` should report Java 21).
+
+**macOS / Linux**
+```bash
 ./run.sh
 ```
-(If it says permission denied, run `chmod +x run.sh` once.)
+*(Run `chmod +x run.sh` once if needed.)*
 
 **Windows**
-```
+```bat
 run.bat
 ```
 
-Both scripts compile `src/` into `bin/`, copy `res/` into `bin/`, and start the game. You can run them from any folder; they find the project by themselves.
+Both scripts compile `src/` into `bin/`, copy resources from `res/` into `bin/`, and launch `Main`.
 
-## Sample Screenshots
+## Project Structure
 
+```text
+src/
+  Main.java             Entry point
+  engine/               60 FPS loop, ViewTransform scaling, StateManager, screens, Sound, AssetManager
+  world/                TileMap loader & renderer (16x24 painted maps + CSV collisions)
+  entity/               Entity base & tile-locked Player movement/animation
+  battle/               BattleState, 6 Boss subclasses, Phase & Modifier mechanics, BattleTimer
+  challenge/            Challenge hierarchy, ChallengeLoader, ChallengeDeck
+  systems/              BrainrotGauge, RebirthManager, Backpack, Items, AiAssistant, SaveManager, PlayerStats
+  ui/                   Hud, DialogueBox, CodeBox, ChoiceBox, BossView, FloatingTexts, UiTheme
+  exception/            Custom exception classes
+res/
+  config.properties     Game balance & tuning values
+  challenges/           Per-boss OOP question files
+  maps/                 16x24 CSV collision grids & bg/ map illustrations
+  sounds/               PCM WAV background tracks, ambient loops, & SFX
+  sprites/              Player, boss, cutscene GIFs/scenes, & UI art
+```
 
-## Known Limitations
+## Known Limitations & Future Improvements
 
-
-## Future Improvements
-
-
-## Project Contributors
+- Audio playback relies on uncompressed 16-bit PCM `.wav` files due to `javax.sound.sampled` format limits without external codecs.
+- Checkpoints save progression cleanly to a single local `savegame.properties` slot; multiple save profiles and key remapping could be added in future updates.
