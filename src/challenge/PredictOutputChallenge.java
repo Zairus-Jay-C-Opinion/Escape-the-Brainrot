@@ -47,6 +47,9 @@ public class PredictOutputChallenge extends Challenge {
 
     @Override
     public String getExplanation() {
+        if (correctIndex >= 0 && correctIndex < getChoices().size()) {
+            return "Correct answer: " + getChoices().get(correctIndex);
+        }
         return "Expected output: " + expectedOutput;
     }
 

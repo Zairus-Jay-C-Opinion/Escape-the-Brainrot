@@ -79,6 +79,7 @@ public class WorldMapState extends GameState {
     private int menuSelection = 0;
     private int lastMouseX = -1;
     private int lastMouseY = -1;
+    private Sound tvStaticSound;
 
     public WorldMapState(StateManager manager) {
         this(manager, 0);
@@ -172,6 +173,37 @@ public class WorldMapState extends GameState {
     @Override
     public void onEnter() {
         Sound.playBgm("/sounds/bgm_tv_wall.wav");
+        startTvStaticIfNeeded();
+    }
+
+    @Override
+    public void onExit() {
+        stopTvStatic();
+    }
+
+    private void startTvStaticIfNeeded() {
+        stopTvStatic();
+        if (!isFinalBossDefeated()) {
+            tvStaticSound = new Sound("/sounds/tv_static.wav");
+            tvStaticSound.setVolume(-14.0f);
+            tvStaticSound.loop();
+        }
+    }
+
+    private void stopTvStatic() {
+        if (tvStaticSound != null) {
+            tvStaticSound.close();
+            tvStaticSound = null;
+        }
+    }
+
+    private boolean isFinalBossDefeated() {
+        for (Channel c : channels) {
+            if (c.isFinal && c.boss != null && c.boss.isDefeated()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -252,7 +284,16 @@ public class WorldMapState extends GameState {
         Sound.playSfx("/sounds/click.wav");
         switch (menuSelection) {
             case 0 -> menuOpen = false;
-            case 1 -> Sound.toggleMute();
+            case 1 -> {
+                boolean mutedNow = Sound.toggleMute();
+                if (tvStaticSound != null) {
+                    if (mutedNow) {
+                        tvStaticSound.stop();
+                    } else {
+                        tvStaticSound.loop();
+                    }
+                }
+            }
             case 2 -> {
                 saveProgress();
                 menuOpen = false;
