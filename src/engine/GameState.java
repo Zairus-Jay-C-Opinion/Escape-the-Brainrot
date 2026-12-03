@@ -15,6 +15,9 @@ public abstract class GameState {
     /** Called whenever this screen becomes the active state in StateManager. */
     public void onEnter() { }
 
+    /** Called just before StateManager switches away from this screen. */
+    public void onExit() { }
+
     /** Called 60 times per second. Game logic only, no drawing. */
     public abstract void update();
 

@@ -451,6 +451,8 @@ public class BattleState extends GameState {
     private void startDefeat() {
         stage = Stage.DEFEAT;
         timer.setPaused(true);
+        Sound.stopBgm();
+        Sound.playSfx("/sounds/victory.wav");
         gauge.clearRot(boss.getRotShare());
         if (gauge.getRot() <= 0) {
             gauge.clearStrain();
@@ -657,6 +659,7 @@ public class BattleState extends GameState {
             return;
         }
         if (toolsCorrupted()) {
+            Sound.playSfx("/sounds/wrong.wav");
             openToolModal("TOOLS CORRUPTED", "Your tools have been corrupted! Rely on your own knowledge.");
             return;
         }
@@ -674,9 +677,11 @@ public class BattleState extends GameState {
             }
             checkFried();
             if (stage != Stage.FRIED) {
+                Sound.playSfx("/sounds/item_ai.wav");
                 openToolModal("AI ASSISTANT (+" + cost + " STRAIN)", hint);
             }
         } catch (ToolLockedException e) {
+            Sound.playSfx("/sounds/wrong.wav");
             openToolModal("AI LOCKED", e.getMessage());
         }
     }
@@ -686,6 +691,7 @@ public class BattleState extends GameState {
             return;
         }
         if (toolsCorrupted()) {
+            Sound.playSfx("/sounds/wrong.wav");
             openToolModal("TOOLS CORRUPTED", "Your tools have been corrupted! Rely on your own knowledge.");
             return;
         }
@@ -698,8 +704,10 @@ public class BattleState extends GameState {
             if (manager != null) {
                 manager.getStats().recordItemUse();
             }
+            Sound.playSfx(itemName.toLowerCase().contains("key") ? "/sounds/item_key.wav" : "/sounds/item_scroll.wav");
             openToolModal(itemName.toUpperCase(), result);
         } catch (ToolLockedException e) {
+            Sound.playSfx("/sounds/wrong.wav");
             openToolModal("TOOL LOCKED", e.getMessage());
         }
     }

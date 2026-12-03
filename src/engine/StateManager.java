@@ -65,6 +65,9 @@ public class StateManager {
     }
 
     public void setState(GameState state) {
+        if (current != null) {
+            current.onExit();
+        }
         current = state;
         if (state != null) {
             state.onEnter();

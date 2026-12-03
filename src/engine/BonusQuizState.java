@@ -36,10 +36,38 @@ public class BonusQuizState extends GameState {
             new Trivia("Which keyword lets a class adopt an interface?",
                     List.of("extends", "implements", "inherits", "uses"), 1),
             new Trivia("Choosing an overridden method at runtime is called...",
-                    List.of("Dynamic dispatch", "Encapsulation", "Shadowing", "Serialization"), 0)
+                    List.of("Dynamic dispatch", "Encapsulation", "Shadowing", "Serialization"), 0),
+            new Trivia("Which access modifier limits visibility to the same class?",
+                    List.of("protected", "public", "private", "default"), 2),
+            new Trivia("Same method name with different parameter lists is...",
+                    List.of("Overriding", "Overloading", "Abstraction", "Casting"), 1),
+            new Trivia("A class with at least one unimplemented method must be...",
+                    List.of("final", "static", "abstract", "synchronized"), 2),
+            new Trivia("Which keyword lets a subclass inherit from a parent class?",
+                    List.of("implements", "extends", "imports", "supers"), 1),
+            new Trivia("Treating a Subclass object as its Parent type is called...",
+                    List.of("Polymorphism", "Boxing", "Recursion", "Inlining"), 0),
+            new Trivia("Which keyword refers to the current object instance?",
+                    List.of("self", "super", "this", "me"), 2),
+            new Trivia("Where are object instances allocated at runtime in Java?",
+                    List.of("The Stack", "The Heap", "Registers", "Constant Pool"), 1)
     );
 
     private static final Random RANDOM = new Random();
+    private static final java.util.List<Trivia> REMAINING = new java.util.ArrayList<>();
+    private static Trivia lastTrivia;
+
+    private static Trivia nextTrivia() {
+        if (REMAINING.isEmpty()) {
+            REMAINING.addAll(POOL);
+            java.util.Collections.shuffle(REMAINING, RANDOM);
+            if (REMAINING.size() > 1 && REMAINING.get(REMAINING.size() - 1) == lastTrivia) {
+                java.util.Collections.swap(REMAINING, 0, REMAINING.size() - 1);
+            }
+        }
+        lastTrivia = REMAINING.remove(REMAINING.size() - 1);
+        return lastTrivia;
+    }
 
     private final GameState nextState;
     private final Trivia trivia;
@@ -57,7 +85,7 @@ public class BonusQuizState extends GameState {
     public BonusQuizState(StateManager manager, GameState nextState, boolean rewardKey) {
         super(manager);
         this.nextState = nextState;
-        this.trivia = POOL.get(RANDOM.nextInt(POOL.size()));
+        this.trivia = nextTrivia();
         this.reward = rewardKey ? new AnswerKey() : new ClueScroll();
         this.hud = new Hud(manager.getGauge(), List.of());
 

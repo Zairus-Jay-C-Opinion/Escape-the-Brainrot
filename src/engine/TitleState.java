@@ -367,7 +367,7 @@ public class TitleState extends GameState {
 
     private void startOverworld() {
         rainSound.close();
-        manager.setState(new WorldMapState(manager));
+        manager.setState(new CutsceneState(manager, CutsceneState.Mode.INTRO));
     }
 
     @Override
