@@ -20,44 +20,21 @@ A 2D retro psychological-horror educational RPG built in **pure Java 21 (Swing &
 3. Combine atmospheric 2D visuals, custom VHS/CRT post-processing, dynamic audio, and turn-based coding combat into a cohesive user experience.
 
 ## Target Users
-- Computer Science / IT students learning or reviewing Java Object-Oriented Programming (OOP 101).
-- Instructors looking for a playful demonstration of OOP architecture in pure Java.
-- Casual players who enjoy retro horror aesthetics, puzzle-RPG combat, and internet meme culture.
 
-- Introductory Computer Science / Java OOP 101 students practicing code tracing, bug spotting, syntax ordering, and concept recall.
-- Instructors looking for an interactive showcase of OOP architecture in pure Java SE.
+- Computer Science / OOP 101 students practicing code tracing, bug spotting, syntax ordering, and Java OOP concepts under time pressure.
+- Instructors evaluating an interactive Java Swing game built with pure standard libraries.
 
 ## Main Features
-- **CRT TV-Wall Level Select (`WorldMapState`)**: 6 boss channels with static `NO SIGNAL` locked screens, animated silhouettes, unlock progression, and `CLEARED` displays.
-- **6 Distinct Bosses & Multi-Phase Combat**:
-  | # | Boss | OOP Pillar | Phases | HP (Questions) | Challenge Types |
-  |---|---|---|---|---|---|
-  | 1 | **Chimpanzini Bananini** | Encapsulation | 1 | 2 | `PREDICT_OUTPUT` |
-  | 2 | **Bombardiro Crocodilo** | Inheritance | 1 | 4 | `PREDICT_OUTPUT`, `ARRANGE`, `FILL_BLANK`, `SPOT_BUG` |
-  | 3 | **Tralalero Tralala** | Polymorphism | 2 | 5 (`3 P1 + 2 P2`) | `PREDICT_OUTPUT`, `ARRANGE`, `SPOT_BUG` |
-  | 4 | **Lirilì Larilà** | Abstraction | 2 | 7 (`3 P1 + 4 P2`) | `ARRANGE`, `FILL_BLANK`, `SPOT_BUG` |
-  | 5 | **Tung Tung Tung Sahur** | All 4 Pillars | 3 | 6 (`2 P1 + 3 P2 + 1 P3`) | All 4 types |
-  | 6 | **67 (Final Boss)** | All 4 Pillars + Climax | 3 | 7 (`1 P1 + 2 P2 + 4 P3`) | All 4 types + existential climax question |
-- **Separate Rot & Strain Meters (`BrainrotGauge`)**:
-  - **Rot** starts at `40` (`6` per concept boss, `10` for Final Boss 67) and only drops when a boss is defeated.
-  - **Strain** starts at `50`, rises on wrong answers and timer ticks, drops on correct answers, and fries the player at `100`.
-- **Phase Modifiers**: Phase 2 (`ENRAGED` / `OVERCLOCK`) increases Strain speed and wrong-answer penalties; Phase 3 (`FINAL` / `OVERDRIVE`) further accelerates Strain ticks and scrambles multiple-choice (`A–D`) option order.
-- **Per-Boss Maps & Animated Character**: Custom tile-art levels (`res/maps/map_*.csv`), animated directional walking player sprites (`res/sprites/player/`), and boss-defeat return portals.
-- **Backpack, Consumables & AI Assistant**: In-battle HUD slots for **AI Assistant** (`F1`), **Clue Scroll** (`F2`), and **Answer Key** (`F3`), governed by `ToolLockedException` (locked after max rebirths and during Final Boss 67).
-- **Checkpoints, Save/Load & Rebirths**: Persistent checkpoint saving via `java.util.Properties` (`SaveManager`) and rebirth tracking (`RebirthManager`).
-- **Anti-Cheat Pause Menu**: Pressing `Esc` during battle pauses `BattleTimer`, hides the code terminal so players cannot stall to look up answers, and provides an audio mute toggle.
-- **Retro VHS Visuals & Full Audio Polish**: Custom VHS scanline/glitch shader (`ScreenEffect`), rain & lightning title screen, 6 retro SFX WAVs (`click`, `hit`, `wrong`, `phase_change`, `portal`, `fried`), and 5 distinct looping BGM tracks (Title, TV Wall, Overworld, Boss Battle, and Final Boss 67).
-- **Externalized Config & Challenges**: All balance numbers live in `res/config.properties` and all questions are loaded from text files in `res/challenges/`.
 
-- **Cinematic Intro & Outro Cutscenes:** Interactive doomscrolling phone sequence (6 looping animated GIF reels with synced WAV audio), glitch transition, typewriter VHS warnings, and morning recovery ending (`CutsceneState`).
-- **TV Wall Hub (`WorldMapState`):** Six selectable CRT boss channels with save/checkpoint management (`SaveManager`) and looping static audio that clears upon final victory.
-- **Six Dark-Themed RPG Boss Stages (`OverworldState` & `TileMap`):** Hand-aligned `16×24` (`768×1152`) vertical scrolling maps (`Chimpanzini Bananini`, `Bombardiro Crocodilo`, `Tralalero Tralala`, `Lirili Larila`, `Tung Tung Tung Sahur`, and `Boss 67`) with unique per-stage background music, footsteps, boss sigils, and portals.
-- **OOP Combat System (`BattleState`):**
-  - Four challenge types: **Fill-in-the-Blank**, **Predict the Output**, **Spot the Bug**, and **Arrange Code**.
-  - **Multi-Phase Bosses & Modifiers:** Enraged Phase 2 & Phase 3 transformations speed up timers, multiply wrong-answer penalties, shuffle choices, and corrupt helper tools in Phase 3.
-  - **Brainrot Gauge (`Strain` & `Rot`) & Rebirth System:** Tracks cognitive Strain (`0–100`) and per-boss locked Rot, triggering "Brain Fried" resets up to the rebirth limit.
-  - **Helper Tools (`F1` AI Assistant, `F2` Clue Scroll, `F3` Answer Key):** Integrated into the HUD (`Backpack` & `AiAssistant`), replenished via non-repeating post-stage OOP trivia (`BonusQuizState`).
-- **End-of-Game Analytics (`ReportState`):** Displays accuracy per OOP concept, bosses defeated, rebirths, and tool usage summary.
+- **Cinematic Intro & Outro Cutscenes (`CutsceneState`):** Interactive doomscrolling phone sequence (6 looping animated GIF reels with synced WAV audio), glitch transition, typewriter VHS warnings, and morning recovery ending (`bgm_outro.wav`).
+- **TV Wall Hub (`WorldMapState`):** Six CRT channels (`Chimpanzini Bananini`, `Bombardiro Crocodilo`, `Tralalero Tralala`, `Lirili Larila`, `Tung Tung Tung Sahur`, and Final Boss `67`) with unlock progression, looping static audio, and `Save & Quit` checkpoint persistence.
+- **Six Dark-Themed RPG Stages (`OverworldState` & `TileMap`):** Hand-aligned `16×24` (`768×1152`) vertical scrolling maps with unique per-stage background music (`bgm_overworld`, `bgm_bombardiro`, `bgm_tralalero`, `bgm_lirili`, `bgm_tung`, `bgm_67`), footsteps, boss sigils, and defeated-boss portals.
+- **Multi-Phase OOP Combat (`BattleState`):**
+  - Four challenge types: `PredictOutputChallenge`, `FillBlankChallenge`, `SpotTheBugChallenge`, and `ArrangeCodeChallenge` loaded from `res/challenges/`.
+  - Multi-phase boss transformations (`Phase 2` / `Phase 3`) that accelerate the timer, multiply wrong-answer penalties, shuffle choices, and corrupt helper tools in Phase 3.
+- **Brainrot Gauge (`Strain` & `Rot`) & Rebirth System:** Tracks cognitive Strain (`0–100`) and per-boss locked Rot; hitting 100 Strain triggers **Brain Fried** rebirths up to the configured rebirth cap.
+- **Helper Tools (`F1` AI Assistant, `F2` Clue Scroll, `F3` Answer Key):** Integrated into the HUD (`Backpack` & `AiAssistant`), replenished via non-repeating post-stage OOP trivia (`BonusQuizState`).
+- **End-of-Game Analytics (`ReportState`):** Summarizes overall accuracy, per-OOP-pillar accuracy, bosses defeated, rebirths, and tool usage.
 
 ## Controls
 
@@ -84,18 +61,12 @@ Built exclusively with **Java 21 SE** standard libraries (zero third-party depen
 | **Aeron** | Brainrot Gauge (`Strain`/`Rot`), rebirth & save systems, custom exceptions, documentation |
 
 ## OOP Concepts Demonstrated
-- **Encapsulation**: `BrainrotGauge`, `Player`, `Boss`, `Backpack`, and `BattleTimer` keep internal state `private` and enforce invariants through controlled methods (e.g., capping Strain at `gauge.max` and preventing negative HP or Rot).
-- **Inheritance**: All screens extend abstract `GameState`; `Player` extends `Entity`; all 6 bosses extend abstract `Boss`; all 4 question types extend abstract `Challenge`; consumable tools extend abstract `Item`.
-- **Polymorphism**: `StateManager` updates and draws any `GameState`; `BattleState` runs any `Boss` and evaluates any `Challenge` (`PredictOutputChallenge`, `FillBlankChallenge`, `SpotTheBugChallenge`, `ArrangeCodeChallenge`) through overridden methods without type-checking each boss's rules; `Usable` items execute polymorphically.
-- **Abstraction**: Abstract base classes (`GameState`, `Boss`, `Challenge`, `Entity`, `Item`) and the `Usable` interface define clear contracts separate from concrete implementations.
-- **Exception Handling**: Custom checked/unchecked exceptions (`AssetLoadException`, `InvalidChallengeException`, `LevelLoadException`, `SaveDataException`, `ToolLockedException`) handle missing assets, malformed challenge files, corrupt saves, and locked battle tools gracefully.
-- **Arrays & Collections**: Uses `List`, `Map`, `TreeMap`, `Set`, `EnumSet`, `ConcurrentHashMap`, `ConcurrentLinkedQueue`, and arrays for challenge decks, tile maps, key bindings, HUD boss tracking, and choice shuffling.
 
-- **Encapsulation:** Private fields with invariant-enforcing methods in `BrainrotGauge` (clamped `0–100` strain), `Boss` (HP/phase transitions), `Backpack` (slot limits & lock validation), `Player`, and `TileMap`.
+- **Encapsulation:** Private fields with invariant-enforcing methods in `BrainrotGauge` (clamped `0–100` strain), `Boss` (HP/phase transitions), `Backpack` (slot limits & lock validation), `Player`, `BattleTimer`, and `TileMap`.
 - **Inheritance:** Class hierarchies under abstract bases `GameState`, `Boss`, `Challenge`, `Item`, `Entity`, and custom `Exception` classes.
 - **Polymorphism:** `StateManager` updates/draws any `GameState` polymorphically; `BattleState` evaluates any `Challenge` subclass and fights any `Boss` subclass through uniform parent contracts.
 - **Abstraction:** `GameState`, `Challenge`, and the `Usable` interface (`AiAssistant`, `ClueScroll`, `AnswerKey`) hide implementation details behind clean contracts; `Config` abstracts `res/config.properties` tuning values.
-- **Exception Handling:** Custom exceptions (`AssetLoadException`, `LevelLoadException`, `InvalidChallengeException`, `SaveDataException`, `ToolLockedException`) handle missing assets, corrupt saves, malformed challenge files, and locked tools safely.
+- **Exception Handling & Collections:** Custom exceptions (`AssetLoadException`, `LevelLoadException`, `InvalidChallengeException`, `SaveDataException`, `ToolLockedException`) handle errors safely, alongside `List`, `Map`, `TreeMap`, `Set`, and shuffled decks.
 
 ## Instructions for Running the Program
 
