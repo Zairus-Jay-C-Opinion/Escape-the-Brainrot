@@ -352,7 +352,7 @@ public class BattleState extends GameState {
         typed = "";
         int damage = Config.getInt("battle.damagePerCorrect");
         boss.takeDamage(damage);
-        gauge.reduceStrain(Config.getInt("battle.correctStrainReward"));
+        gauge.reduceStrain(correctStrainReward());
         bossView.hit();
         Sound.playSfx("/sounds/hit.wav");
         floating.add("-" + damage, BOSS_AREA_X + BOSS_AREA_WIDTH / 2 + 40, BOSS_AREA_Y + 70, new Color(255, 235, 140));
@@ -376,6 +376,17 @@ public class BattleState extends GameState {
 
     // The explanation can give the answer away, which is fine here because the
     // question is already solved.
+    private int correctStrainReward() {
+        String name = boss.getName().toLowerCase();
+        if (name.contains("chimpanzini") || name.contains("bombardiro")) {
+            return Config.getInt("battle.correctStrainReward.low");
+        }
+        if (name.contains("tralalero") || name.contains("lirili")) {
+            return Config.getInt("battle.correctStrainReward.mid");
+        }
+        return Config.getInt("battle.correctStrainReward");
+    }
+
     private static String noteFor(Challenge solved) {
         String explanation = solved.getExplanation();
         if (explanation == null || explanation.isBlank()) {

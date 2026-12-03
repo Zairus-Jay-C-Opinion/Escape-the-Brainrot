@@ -299,7 +299,9 @@ public class TitleState extends GameState {
             int strain = Integer.parseInt(data.getProperty("gauge.strain"));
             int rot = Integer.parseInt(data.getProperty("gauge.rot"));
             int rebirths = Integer.parseInt(data.getProperty("rebirth.count"));
-            int defeatedBosses = Integer.parseInt(data.getProperty("bosses.defeated", "0"));
+            String defeatedRaw = data.getProperty("progress.defeatedBosses",
+                    data.getProperty("bosses.defeated", "0"));
+            int defeatedBosses = Integer.parseInt(defeatedRaw.trim());
 
             manager.getGauge().setStrain(strain);
             manager.getGauge().setRot(rot);

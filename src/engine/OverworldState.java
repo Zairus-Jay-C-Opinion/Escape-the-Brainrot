@@ -93,6 +93,7 @@ public class OverworldState extends GameState {
             }
         }
 
+        map.update();
         boolean justArrived = player.update();
         int tile = map.getTile(player.getTileX(), player.getTileY());
         if (justArrived && tile == TileMap.BOSS_TRIGGER) {
@@ -140,8 +141,16 @@ public class OverworldState extends GameState {
             int row = entry.getKey() / map.getWidth();
             if (entry.getValue().isDefeated() && map.getTile(column, row) == TileMap.BOSS_TRIGGER) {
                 map.setTile(column, row, TileMap.DEFEATED_BOSS);
-                if (worldMap != null && row > 0 && map.getTile(column, row - 1) == TileMap.FLOOR) {
-                    map.setTile(column, row - 1, TileMap.PORTAL);
+                if (worldMap != null) {
+                    int[][] candidates = {{0, -1}, {1, 0}, {-1, 0}, {0, 1}};
+                    for (int[] offset : candidates) {
+                        int px = column + offset[0];
+                        int py = row + offset[1];
+                        if (map.getTile(px, py) == TileMap.FLOOR) {
+                            map.setTile(px, py, TileMap.PORTAL);
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -174,8 +183,8 @@ public class OverworldState extends GameState {
         g.setColor(Color.WHITE);
         g.setFont(HINT_FONT);
         String hint = (worldMap != null && levelBoss != null && levelBoss.isDefeated())
-                ? "A portal opened! Step into it to return."
-                : "Arrows / WASD to move. Step on the red tile.";
-        g.drawString(hint, 447 - g.getFontMetrics().stringWidth(hint) / 2, 46);
+                ? "Portal opened! Step in to return."
+                : "WASD / Arrows to move. Step on the red sigil.";
+        g.drawString(hint, 396 - g.getFontMetrics().stringWidth(hint) / 2, 46);
     }
 }
