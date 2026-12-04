@@ -90,10 +90,6 @@ Built exclusively with **Java 21 SE** standard libraries (zero third-party depen
 | **Andrew** | Battle state machine, multi-phase bosses, challenge types, loader & deck, AI assistant & tools |
 | **Aeron** | Brainrot Gauge (`Strain`/`Rot`), rebirth & save systems, custom exceptions, documentation |
 
-**Instructor:** Fatima Marie Agdon
-
-> *"Thank you for guiding and teaching us the necessary concepts in order to produce a meaningful, yet creative piece of game through the application of OOP principles!"*
-
 ## OOP Concepts Demonstrated
 
 - **Encapsulation:** Private fields with invariant-enforcing methods in `BrainrotGauge` (clamped `0–100` strain), `Boss` (HP/phase transitions), `Backpack` (slot limits & lock validation), `Player`, `BattleTimer`, and `TileMap`.
@@ -144,3 +140,11 @@ res/
 
 - Audio playback relies on uncompressed 16-bit PCM `.wav` files due to `javax.sound.sampled` format limits without external codecs.
 - Checkpoints save progression cleanly to a single local `savegame.properties` slot; multiple save profiles and key remapping could be added in future updates.
+
+## Instructor
+
+**Fatima Marie Agdon**
+
+## Acknowledgment
+
+> "Thank you for guiding and teaching us the necessary concepts in order to produce a meaningful, yet creative piece of game through the application of OOP principles!"
