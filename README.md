@@ -1,6 +1,6 @@
 # Escape the Brainrot: Reclaim Your Mind
 
-![Escape the Brainrot: Reclaim Your Mind](res/sprites/ui/title_up.jpeg)
+![Escape the Brainrot: Reclaim Your Mind](screenshots/title_screen.jpg)
 
 A 2D retro psychological-horror educational RPG built in **pure Java 21 (Swing & AWT)** with zero external libraries. Players navigate corrupted psychological dungeons, manage their cognitive **Strain** and **Rot**, and defeat six "Italian Brainrot" bosses by solving live **Java Object-Oriented Programming (OOP)** challenges.
 
