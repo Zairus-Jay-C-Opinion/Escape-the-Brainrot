@@ -28,15 +28,43 @@ A 2D retro psychological-horror educational RPG built in **pure Java 21 (Swing &
 
 ## Main Features
 
-- **Cinematic Intro & Outro Cutscenes (`CutsceneState`):** Interactive doomscrolling phone sequence (6 looping animated GIF reels with synced WAV audio), glitch transition, typewriter VHS warnings, and morning recovery ending (`bgm_outro.wav`).
+- **Cinematic Intro & Outro Cutscenes (`CutsceneState`):** Interactive doomscrolling phone sequence (6 looping animated GIF reels with synced WAV audio), VHS glitch warning transition, and morning recovery ending (`bgm_outro.wav`).
+
+| Interactive Doomscroll Reels | VHS Warning Sequence | TV Void Awakening | Morning Recovery Ending |
+| :---: | :---: | :---: | :---: |
+| ![Intro Phone Reels](screenshots/highlights/intro_phone_reels.jpg) | ![VHS Warning](screenshots/highlights/intro_vhs_warning.jpg) | ![TV Void Awakening](screenshots/highlights/intro_tv_void.jpg) | ![Morning Recovery Ending](screenshots/highlights/outro_morning.jpg) |
+
 - **TV Wall Hub (`WorldMapState`):** Six CRT channels (`Chimpanzini Bananini`, `Bombardiro Crocodilo`, `Tralalero Tralala`, `Lirili Larila`, `Tung Tung Tung Sahur`, and Final Boss `67`) with unlock progression, looping static audio, and `Save & Quit` checkpoint persistence.
-- **Six Dark-Themed RPG Stages (`OverworldState` & `TileMap`):** Hand-aligned `16×24` (`768×1152`) vertical scrolling maps with unique per-stage background music (`bgm_overworld`, `bgm_bombardiro`, `bgm_tralalero`, `bgm_lirili`, `bgm_tung`, `bgm_67`), footsteps, boss sigils, and defeated-boss portals.
+
+| Initial TV Wall Hub | Final Boss 67 Unlocked |
+| :---: | :---: |
+| ![TV Wall Start](screenshots/highlights/world_map_start.jpg) | ![TV Wall Boss 67 Unlocked](screenshots/highlights/world_map_boss67_unlocked.jpg) |
+
+- **Six Dark-Themed RPG Stages (`OverworldState` & `TileMap`):** Hand-aligned `16×24` (`768×1152`) vertical scrolling maps with unique per-stage background music (`bgm_overworld`, `bgm_bombardiro`, `bgm_tralalero`, `bgm_lirili`, `bgm_tung`, `bgm_67`), footsteps, glowing boss sigils, and defeated-boss portals.
+
+| Arcade Boss Sigil (`Chimpanzini`) | Defeated Boss Portal | Infinite Library (`Lirili`) | Server Cathedral (`Boss 67`) |
+| :---: | :---: | :---: | :---: |
+| ![Chimpanzini Map Sigil](screenshots/highlights/map_chimpanzini_sigil.jpg) | ![Portal Opened](screenshots/highlights/map_portal_opened.jpg) | ![Lirili Library Dungeon](screenshots/highlights/map_lirili_dungeon.jpg) | ![Boss 67 Cathedral](screenshots/highlights/map_67_cathedral.jpg) |
+
 - **Multi-Phase OOP Combat (`BattleState`):**
-  - Four challenge types: `PredictOutputChallenge`, `FillBlankChallenge`, `SpotTheBugChallenge`, and `ArrangeCodeChallenge` loaded from `res/challenges/`.
+  - Four challenge types (`PredictOutputChallenge`, `FillBlankChallenge`, `SpotTheBugChallenge`, and `ArrangeCodeChallenge`) loaded from `res/challenges/`.
   - Multi-phase boss transformations (`Phase 2` / `Phase 3`) that accelerate the timer, multiply wrong-answer penalties, shuffle choices, and corrupt helper tools in Phase 3.
-- **Brainrot Gauge (`Strain` & `Rot`) & Rebirth System:** Tracks cognitive Strain (`0–100`) and per-boss locked Rot; hitting 100 Strain triggers **Brain Fried** rebirths up to the configured rebirth cap.
-- **Helper Tools (`F1` AI Assistant, `F2` Clue Scroll, `F3` Answer Key):** Integrated into the HUD (`Backpack` & `AiAssistant`), replenished via non-repeating post-stage OOP trivia (`BonusQuizState`).
-- **End-of-Game Analytics (`ReportState`):** Summarizes overall accuracy, per-OOP-pillar accuracy, bosses defeated, rebirths, and tool usage.
+
+| Fill-in-the-Blank (`Bombardiro`) | Phase 2 Enraged (`Tralalero`) | Phase 3 Tool Corruption (`Tung`) | Final Battle (`Boss 67`) |
+| :---: | :---: | :---: | :---: |
+| ![Bombardiro Battle](screenshots/highlights/battle_bombardiro.jpg) | ![Tralalero Phase 2](screenshots/highlights/battle_phase2_tralalero.jpg) | ![Tung Phase 3 Corruption](screenshots/highlights/battle_phase3_tung_corrupt.jpg) | ![Boss 67 Battle](screenshots/highlights/battle_boss67.jpg) |
+
+- **Helper Tools (`F1`–`F3`), Anti-Cheat Pause & Bonus Supply Quizzes:** HUD slots for `AI Assistant` (`F1`), `Clue Scroll` (`F2`), and `Answer Key` (`F3`), non-repeating post-stage OOP trivia (`BonusQuizState`), plus an anti-cheat pause screen that hides the code terminal.
+
+| AI Assistant (`F1`) | Clue Scroll (`F2`) | Bonus Supply Quiz | Anti-Cheat Pause Menu |
+| :---: | :---: | :---: | :---: |
+| ![AI Assistant](screenshots/highlights/tool_ai_assistant.jpg) | ![Clue Scroll](screenshots/highlights/tool_clue_scroll.jpg) | ![Bonus Supply Quiz](screenshots/highlights/bonus_supply_quiz.jpg) | ![Anti-Cheat Pause](screenshots/highlights/pause_anticheat.jpg) |
+
+- **Brainrot Gauge (`Strain` & `Rot`), Brain Fried & End-of-Game Analytics (`ReportState`):** Tracks cognitive Strain (`0–100`) and per-boss locked Rot; hitting 100 Strain triggers **Brain Fried** rebirths up to the rebirth cap, and clearing all bosses displays a full per-OOP-concept accuracy report.
+
+| Brain Fried Overload (`Rebirth`) | End-of-Game OOP Accuracy Report |
+| :---: | :---: |
+| ![Brain Fried Glitch](screenshots/highlights/brain_fried_glitch.jpg) | ![End Report](screenshots/highlights/end_report.jpg) |
 
 ## Controls
 
@@ -61,6 +89,10 @@ Built exclusively with **Java 21 SE** standard libraries (zero third-party depen
 | **Zrs** | Engine loop & windowing, cutscenes, world map hub, overworld maps, entity movement, UI rendering |
 | **Andrew** | Battle state machine, multi-phase bosses, challenge types, loader & deck, AI assistant & tools |
 | **Aeron** | Brainrot Gauge (`Strain`/`Rot`), rebirth & save systems, custom exceptions, documentation |
+
+**Instructor:** Fatima Marie Agdon
+
+> *"Thank you for guiding and teaching us the necessary concepts in order to produce a meaningful, yet creative piece of game through the application of OOP principles!"*
 
 ## OOP Concepts Demonstrated
 

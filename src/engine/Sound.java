@@ -20,8 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class Sound {
 
-    // Shared SFX cache and active BGM slot so screens can switch music without leaking audio lines.
-    private static final float BGM_GAIN_DB = -9.0f;
+    // Shared SFX cache and active BGM slot so screens can switch music without
+    // leaking audio lines.
+    private static final float BGM_GAIN_DB = -15.0f;
     private static final Map<String, Sound> SFX_CACHE = new ConcurrentHashMap<>();
     private static Sound currentBgm;
     private static String currentBgmPath;
@@ -35,14 +36,15 @@ public class Sound {
     }
 
     private static Clip open(String path) {
-        // BufferedInputStream is needed because AudioSystem must be able to mark and reset the stream.
+        // BufferedInputStream is needed because AudioSystem must be able to mark and
+        // reset the stream.
         try (InputStream raw = AssetManager.open(path);
-             AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(raw))) {
+                AudioInputStream audio = AudioSystem.getAudioInputStream(new BufferedInputStream(raw))) {
             Clip loaded = AudioSystem.getClip();
             loaded.open(audio);
             return loaded;
         } catch (AssetLoadException | UnsupportedAudioFileException | IOException
-                 | LineUnavailableException | IllegalArgumentException e) {
+                | LineUnavailableException | IllegalArgumentException e) {
             return null;
         }
     }
@@ -78,7 +80,10 @@ public class Sound {
         }
     }
 
-    /** Stops playback and frees the audio line. The sound cannot be played again afterwards. */
+    /**
+     * Stops playback and frees the audio line. The sound cannot be played again
+     * afterwards.
+     */
     public void close() {
         if (clip != null) {
             clip.stop();
@@ -86,7 +91,8 @@ public class Sound {
         }
     }
 
-    // ---------------------------------------------------------------- shared SFX / BGM manager
+    // ---------------------------------------------------------------- shared SFX /
+    // BGM manager
 
     /** Plays a cached one-shot sound effect (e.g. "/sounds/click.wav"). */
     public static void playSfx(String path) {
@@ -97,7 +103,10 @@ public class Sound {
         sfx.play();
     }
 
-    /** Switches the looping background music track unless the same track is already active. */
+    /**
+     * Switches the looping background music track unless the same track is already
+     * active.
+     */
     public static synchronized void playBgm(String path) {
         if (path == null) {
             stopBgm();
