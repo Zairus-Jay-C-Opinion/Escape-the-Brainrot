@@ -94,19 +94,19 @@ public class ScreenEffect {
     }
 
     private BufferedImage buildGrainFrame() {
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+        int[] pixels = new int[width * height];
         for (int i = 0; i < pixels.length; i++) {
             int shade = random.nextBoolean() ? 255 : 0;
             int alpha = random.nextInt(Math.max(1, Math.round(GRAIN_MAX_ALPHA * intensity)));
             pixels[i] = (alpha << 24) | (shade << 16) | (shade << 8) | shade;
         }
-        return image;
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, width, height, pixels, 0, width);
+        return toGpuCached(image);
     }
 
     private BufferedImage buildTrackingBand() {
-        BufferedImage image = new BufferedImage(width, TRACKING_BAND_HEIGHT, BufferedImage.TYPE_INT_ARGB);
-        int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+        int[] pixels = new int[width * TRACKING_BAND_HEIGHT];
         for (int row = 0; row < TRACKING_BAND_HEIGHT; row++) {
             // The band fades in and out vertically, and each row gets its own noise strength like a torn tape line.
             double fade = Math.sin(Math.PI * row / TRACKING_BAND_HEIGHT);
@@ -117,7 +117,17 @@ public class ScreenEffect {
                 pixels[row * width + col] = (alpha << 24) | (shade << 16) | (shade << 8) | shade;
             }
         }
-        return image;
+        BufferedImage image = new BufferedImage(width, TRACKING_BAND_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, width, TRACKING_BAND_HEIGHT, pixels, 0, width);
+        return toGpuCached(image);
+    }
+
+    private static BufferedImage toGpuCached(BufferedImage src) {
+        BufferedImage dst = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = dst.createGraphics();
+        g.drawImage(src, 0, 0, null);
+        g.dispose();
+        return dst;
     }
 
     /** Advances the animated parts. Call once per game update. */
@@ -166,12 +176,15 @@ public class ScreenEffect {
     public void present(Graphics2D g) {
         sceneGraphics.dispose();
         boolean glitching = glitchTicksLeft > 0;
-        splitColorChannels(COLOR_SPLIT_PIXELS + (glitching ? Math.round(GLITCH_EXTRA_SPLIT_PIXELS * glitchStrength) : 0));
-
-        if (glitching) {
-            drawGlitchedBands(g);
+        if (glitching || jitterTicksLeft > 0) {
+            splitColorChannels(COLOR_SPLIT_PIXELS + (glitching ? Math.round(GLITCH_EXTRA_SPLIT_PIXELS * glitchStrength) : 0));
+            if (glitching) {
+                drawGlitchedBands(g);
+            } else {
+                g.drawImage(split, jitterOffset, 0, null);
+            }
         } else {
-            g.drawImage(split, jitterTicksLeft > 0 ? jitterOffset : 0, 0, null);
+            g.drawImage(scene, 0, 0, null);
         }
         g.drawImage(staticOverlay, 0, 0, null);
         g.drawImage(grainFrames[(ticks / GRAIN_SWAP_TICKS) % GRAIN_FRAME_COUNT], 0, 0, null);

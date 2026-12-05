@@ -6,7 +6,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 
 /** The game window's drawing surface and the 60-updates-per-second game loop. Owner: Zrs. */
@@ -22,7 +21,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private static final int UPDATES_PER_SECOND = 60;
     // Use VALUE_INTERPOLATION_NEAREST_NEIGHBOR for sharp pixels or BICUBIC for the smoothest (slowest) look.
-    public static final Object SCALING_QUALITY = RenderingHints.VALUE_INTERPOLATION_BILINEAR;
+    public static final Object SCALING_QUALITY = RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
 
     private final InputHandler input = new InputHandler();
     private final MouseInput mouse = new MouseInput();
@@ -75,7 +74,6 @@ public class GamePanel extends JPanel implements Runnable {
             }
             if (updated) {
                 repaint();
-                Toolkit.getDefaultToolkit().sync();
             }
 
             long remainingNanos = (long) ((1.0 - owedUpdates) * nanosPerUpdate);

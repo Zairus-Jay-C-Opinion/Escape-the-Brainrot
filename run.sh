@@ -16,4 +16,9 @@ rm -f "$SOURCES_FILE"
 # Resources end up on the classpath root (bin/), which is where getResourceAsStream looks.
 cp -R res/. bin/
 
-java -cp bin Main
+JVM_FLAGS=""
+if [ "$(uname -s)" = "Darwin" ]; then
+  JVM_FLAGS="-Dsun.java2d.metal=true"
+fi
+
+java $JVM_FLAGS -cp bin Main
