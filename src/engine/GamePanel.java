@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 
 /** The game window's drawing surface and the 60-updates-per-second game loop. Owner: Zrs. */
@@ -61,19 +62,26 @@ public class GamePanel extends JPanel implements Runnable {
 
         while (running) {
             long now = System.nanoTime();
-            owedUpdates += (now - lastTime) / nanosPerUpdate;
+            owedUpdates = Math.min(owedUpdates + (now - lastTime) / nanosPerUpdate, 4.0);
             lastTime = now;
 
+            boolean updated = false;
             while (owedUpdates >= 1) {
                 stateManager.update();
                 input.endFrame();
                 mouse.endFrame();
                 owedUpdates--;
+                updated = true;
             }
-            repaint();
+            if (updated) {
+                repaint();
+                Toolkit.getDefaultToolkit().sync();
+            }
 
+            long remainingNanos = (long) ((1.0 - owedUpdates) * nanosPerUpdate);
+            long sleepMillis = Math.max(1L, Math.min(12L, remainingNanos / 1_000_000L));
             try {
-                Thread.sleep(2); // don't burn a whole CPU core spinning
+                Thread.sleep(sleepMillis); // yield until next 60 FPS tick instead of spinning repaints
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 running = false;
