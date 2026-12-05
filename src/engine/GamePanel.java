@@ -6,7 +6,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
 
 /** The game window's drawing surface and the 60-updates-per-second game loop. Owner: Zrs. */
 public class GamePanel extends JPanel implements Runnable {
@@ -20,13 +19,13 @@ public class GamePanel extends JPanel implements Runnable {
     public static final int SCREEN_HEIGHT = SCREEN_ROWS * SCALED_TILE_SIZE;    // 576
 
     private static final int UPDATES_PER_SECOND = 60;
+    private static final int UPDATES_PER_RENDER = 2; // 60 Hz logic/input, 30 FPS painting so screen recorders don't contend
     // Use VALUE_INTERPOLATION_NEAREST_NEIGHBOR for sharp pixels or BICUBIC for the smoothest (slowest) look.
     public static final Object SCALING_QUALITY = RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
 
     private final InputHandler input = new InputHandler();
     private final MouseInput mouse = new MouseInput();
     private final StateManager stateManager = new StateManager(input, mouse);
-    private final BufferedImage frame = new BufferedImage(SCREEN_WIDTH, SCREEN_HEIGHT, BufferedImage.TYPE_INT_RGB);
     private Thread gameThread;
     private volatile boolean running;
 
@@ -58,6 +57,7 @@ public class GamePanel extends JPanel implements Runnable {
         final double nanosPerUpdate = 1_000_000_000.0 / UPDATES_PER_SECOND;
         long lastTime = System.nanoTime();
         double owedUpdates = 0;
+        int renderTickCounter = 0;
 
         while (running) {
             long now = System.nanoTime();
@@ -70,9 +70,11 @@ public class GamePanel extends JPanel implements Runnable {
                 input.endFrame();
                 mouse.endFrame();
                 owedUpdates--;
+                renderTickCounter++;
                 updated = true;
             }
-            if (updated) {
+            if (updated && renderTickCounter >= UPDATES_PER_RENDER) {
+                renderTickCounter = 0;
                 repaint();
             }
 
@@ -91,17 +93,17 @@ public class GamePanel extends JPanel implements Runnable {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g); // clears the window to black, which becomes the bars around the picture
 
-        Graphics2D frameGraphics = frame.createGraphics();
-        frameGraphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        frameGraphics.setColor(Color.BLACK);
-        frameGraphics.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-        stateManager.draw(frameGraphics);
-        frameGraphics.dispose();
-
         ViewTransform view = ViewTransform.fit(getWidth(), getHeight(), SCREEN_WIDTH, SCREEN_HEIGHT);
         mouse.setView(view);
-        Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, SCALING_QUALITY);
-        g2.drawImage(frame, view.getOffsetX(), view.getOffsetY(), view.getDrawWidth(), view.getDrawHeight(), null);
+        Graphics2D sub = (Graphics2D) g.create();
+        sub.translate(view.getOffsetX(), view.getOffsetY());
+        sub.scale((double) view.getDrawWidth() / SCREEN_WIDTH, (double) view.getDrawHeight() / SCREEN_HEIGHT);
+        sub.clipRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        sub.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        sub.setRenderingHint(RenderingHints.KEY_INTERPOLATION, SCALING_QUALITY);
+        sub.setColor(Color.BLACK);
+        sub.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        stateManager.draw(sub);
+        sub.dispose();
     }
 }
